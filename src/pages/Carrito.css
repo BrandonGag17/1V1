@@ -1,0 +1,22 @@
+.pagina-vacia {
+  min-height: 430px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 50px 20px;
+  text-align: center;
+}
+
+.carrito-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, .8fr);
+  gap: 30px;
+  align-items: start;
+}
+
+.resumen-compra {
+  padding: 20px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}

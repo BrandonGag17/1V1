@@ -1,0 +1,18 @@
+.cuenta-pagina {
+  position: relative;
+}
+
+.cuenta-acciones {
+  position: absolute;
+  right: 0;
+  top: 90px;
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.formulario-cuenta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(200px, 350px));
+  gap: 18px;
+}

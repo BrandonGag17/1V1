@@ -1,0 +1,17 @@
+.fondo-modal {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: #17171080;
+}
+
+.modal-auth {
+  position: relative;
+  width: min(440px, 100%);
+  padding: 37px;
+  background: var(--paper);
+  box-shadow: 0 20px 70px #0003;
+}

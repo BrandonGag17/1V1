@@ -1,0 +1,5 @@
+[functions.webhook-mercado-pago]
+verify_jwt = false
+
+[functions.finalizar-subastas]
+verify_jwt = false

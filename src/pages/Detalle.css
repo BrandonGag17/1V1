@@ -1,0 +1,21 @@
+.detalle-pagina {
+  padding-top: 40px;
+  padding-bottom: 66px;
+}
+
+.detalle-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(300px, .92fr);
+  gap: 9%;
+  align-items: start;
+}
+
+.detalle-precio {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 27px 0;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}

@@ -1,0 +1,26 @@
+.hero-portada {
+  min-height: 493px;
+  margin: 0 -56px;
+  padding: 79px 9% 62px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: radial-gradient(circle at 78% 34%, #3b2c18 0, var(--night-soft) 28%, var(--night) 68%);
+}
+
+.seccion-contenido,
+.bloque-subastas {
+  padding-top: 78px;
+  padding-bottom: 66px;
+}
+
+.franja-llamada {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 84px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
