@@ -29,12 +29,10 @@ export function CuentaRegresiva({ fecha, diferenciaServidor = 0 }) {
 }
 
 export function TarjetaProducto({ producto, alAbrir, alAgregar }) {
-  const esDemostracion = /prueba|demo/i.test(`${producto.nombre || ''} ${producto.descripcion || ''}`)
   return (
     <article className="tarjeta">
       <button className="tarjeta-imagen boton-limpio" onClick={alAbrir} aria-label={`Ver ${producto.nombre}`}>
         <ImagenCarta producto={producto} />
-        {esDemostracion && <span className="tarjeta-demo">Demostración</span>}
       </button>
       <div className="tarjeta-contenido">
         <div className="tarjeta-etiquetas">
@@ -60,7 +58,6 @@ export function TarjetaSubasta({ subasta, alAbrir, diferenciaServidor = 0 }) {
     return () => window.clearInterval(timer)
   }, [diferenciaServidor])
   const producto = subasta.producto
-  const esDemostracion = /prueba|demo/i.test(`${producto?.nombre || ''} ${producto?.descripcion || ''}`)
   const comienza = ahora === null || new Date(subasta.fecha_inicio).getTime() > ahora
   const activa = ['activa', 'programada'].includes(subasta.estado) && !comienza && new Date(subasta.fecha_finalizacion).getTime() > ahora
   const estado = activa ? 'En vivo' : comienza ? 'Próximamente' : subasta.estado === 'sin_ganador' ? 'Sin ganador' : subasta.estado === 'cancelada' ? 'Cancelada' : 'Finalizada'
@@ -69,8 +66,7 @@ export function TarjetaSubasta({ subasta, alAbrir, diferenciaServidor = 0 }) {
     <article className="tarjeta tarjeta-subasta">
       <button className="tarjeta-imagen boton-limpio" onClick={alAbrir} aria-label={`Ver subasta de ${producto?.nombre || 'carta'}`}>
         <ImagenCarta producto={producto} />
-        <span className={`insignia-estado ${activa ? 'insignia-activa' : ''}`}>{estado}</span>
-        {esDemostracion && <span className="tarjeta-demo">Demostración</span>}
+        {estado !== 'Finalizada' && <span className={`insignia-estado ${activa ? 'insignia-activa' : ''}`}>{estado}</span>}
       </button>
       <div className="tarjeta-contenido">
         <div className="tarjeta-etiquetas"><span>Subasta 1de1</span><span>{subasta.cantidad_ofertas || 0} ofertas</span></div>
@@ -80,7 +76,13 @@ export function TarjetaSubasta({ subasta, alAbrir, diferenciaServidor = 0 }) {
           <strong>{moneda.format(Number(subasta.oferta_actual || subasta.precio_inicial))}</strong>
           <button className="boton-secundario boton-chico" onClick={alAbrir}>Ver subasta</button>
         </div>
-        <div className="subasta-tiempo">{['finalizada', 'sin_ganador', 'cancelada'].includes(subasta.estado) ? estado : <>{comienza ? 'Comienza en ' : 'Finaliza en '}<CuentaRegresiva fecha={comienza ? subasta.fecha_inicio : subasta.fecha_finalizacion} diferenciaServidor={diferenciaServidor} /></>}</div>
+        <div className="subasta-tiempo">
+          {estado === 'Finalizada'
+            ? <span className="subasta-finalizada">Finalizada</span>
+            : ['sin_ganador', 'cancelada'].includes(subasta.estado)
+              ? estado
+              : <>{comienza ? 'Comienza en ' : 'Finaliza en '}<CuentaRegresiva fecha={comienza ? subasta.fecha_inicio : subasta.fecha_finalizacion} diferenciaServidor={diferenciaServidor} /></>}
+        </div>
       </div>
     </article>
   )

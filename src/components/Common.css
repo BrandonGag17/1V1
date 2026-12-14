@@ -147,19 +147,6 @@
   color: #090909;
 }
 
-.tarjeta-demo {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  padding: 5px 8px;
-  background: #090909e8;
-  color: var(--accent-light);
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-
 .insignia-estado {
   position: absolute;
   top: 12px;
@@ -184,6 +171,18 @@
   border-top: 1px solid var(--line);
   color: #777774;
   font-size: 9px;
+}
+
+.subasta-finalizada {
+  display: inline-flex;
+  padding: 4px 8px;
+  border: 1px solid var(--accent);
+  background: #fff;
+  color: #090909;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .8px;
+  text-transform: uppercase;
 }
 
 .cuenta-regresiva {

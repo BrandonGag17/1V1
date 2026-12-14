@@ -4,7 +4,6 @@ import './Inicio.css'
 
 function CartaHero({ producto }) {
   const imagen = producto?.imagenes?.[0]
-  const esDemostracion = /prueba|demo/i.test(`${producto?.nombre || ''} ${producto?.descripcion || ''}`)
 
   return (
     <div className={`hero-carta ${imagen ? '' : 'hero-carta-demo'}`}>
@@ -13,7 +12,7 @@ function CartaHero({ producto }) {
         : <div className="hero-carta-fallback"><span>1de1</span><strong>COLECCIONABLES</strong><small>COLECCIÓN EDITORIAL</small></div>}
       <div className="hero-carta-pie">
         <span>{producto?.jugador || producto?.nombre || 'CARTA DESTACADA'}</span>
-        <strong>{esDemostracion ? 'DEMOSTRACIÓN' : producto?.rareza || 'COLECCIÓN 1de1'}</strong>
+        <strong>{producto?.rareza || 'COLECCIÓN 1de1'}</strong>
       </div>
     </div>
   )

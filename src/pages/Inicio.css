@@ -95,6 +95,7 @@
   background: #171716;
   box-shadow: 0 30px 70px #000b;
   transform: rotate(3deg);
+  transition: transform .35s cubic-bezier(.22, .61, .36, 1), box-shadow .35s;
 }
 
 .hero-carta > img {
@@ -333,6 +334,11 @@
   gap: 18px;
 }
 
+.seccion-contenido .tarjeta,
+.bloque-subastas .tarjeta {
+  max-width: 320px;
+}
+
 .bloque-subastas {
   margin: 0 -56px;
   padding: 92px 56px 96px;
@@ -399,6 +405,23 @@
   .bloque-subastas { margin: 0 -30px; padding: 78px 30px; }
   .bloque-marca { grid-template-columns: 70px 1fr; }
   .bloque-marca p { grid-column: 2; }
+}
+
+@media (hover: hover) {
+  .hero-carta:hover {
+    box-shadow: 0 38px 82px #000d;
+    transform: translateY(-10px) rotate(1deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-carta {
+    transition: none;
+  }
+
+  .hero-carta:hover {
+    transform: rotate(3deg);
+  }
 }
 
 @media (max-width: 640px) {

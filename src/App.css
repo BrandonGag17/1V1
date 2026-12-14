@@ -25,7 +25,7 @@
 .boton-limpio { padding: 0; border: 0; color: inherit; background: transparent; text-align: left; }
 .pagina-listado .rejilla-productos {
   grid-template-columns: repeat(4, minmax(0, 270px));
-  justify-content: center;
+  justify-content: start;
 }
 h1, h2, h3, p { margin-top: 0; }
 .sobrelinea { display: inline-flex; align-items: center; gap: 9px; color: var(--accent-light); font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
