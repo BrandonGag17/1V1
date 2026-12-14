@@ -19,7 +19,7 @@ export default function Detalle({ elemento, usuario, cargando, diferenciaServido
     <section className="detalle-pagina">
       <button className="enlace-flecha volver" onClick={onCerrar}>← Volver</button>
       <div className="detalle-grid"><ImagenCarta producto={producto} className="detalle-imagen" /><div className="detalle-info">
-        <span className="sobrelinea">{esSubasta ? 'SUBASTA 1V1' : producto?.coleccion || 'CARTA COLECCIONABLE'}</span><h1>{producto?.nombre}</h1>
+        <span className="sobrelinea">{esSubasta ? 'SUBASTA 1de1' : producto?.coleccion || 'CARTA COLECCIONABLE'}</span><h1>{producto?.nombre}</h1>
         <p className="texto-secundario">{[producto?.jugador, producto?.equipo, producto?.temporada, producto?.rareza].filter(Boolean).join(' · ')}</p>
         <p>{producto?.descripcion || 'Una carta seleccionada para quienes viven el juego y coleccionan sus grandes momentos.'}</p>
         {esSubasta

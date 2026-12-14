@@ -8,7 +8,7 @@ export function ImagenCarta({ producto, className = '' }) {
     <div className={`imagen-carta ${className}`}>
       {imagen
         ? <img src={imagen} alt={producto?.nombre || 'Carta coleccionable'} />
-        : <div className="imagen-vacia" aria-label="Sin imagen cargada"><span>1V1</span></div>}
+        : <div className="imagen-vacia" aria-label="Sin imagen cargada"><span>1de1</span></div>}
     </div>
   )
 }
@@ -29,21 +29,24 @@ export function CuentaRegresiva({ fecha, diferenciaServidor = 0 }) {
 }
 
 export function TarjetaProducto({ producto, alAbrir, alAgregar }) {
+  const esDemostracion = /prueba|demo/i.test(`${producto.nombre || ''} ${producto.descripcion || ''}`)
   return (
     <article className="tarjeta">
       <button className="tarjeta-imagen boton-limpio" onClick={alAbrir} aria-label={`Ver ${producto.nombre}`}>
         <ImagenCarta producto={producto} />
+        {esDemostracion && <span className="tarjeta-demo">Demostración</span>}
       </button>
       <div className="tarjeta-contenido">
         <div className="tarjeta-etiquetas">
-          <span>{producto.coleccion || 'Coleccionable'}</span>
-          <span className="disponible">{stockDisponible(producto)} disponibles</span>
+          <span>{producto.coleccion || 'Colección 1de1'}</span>
+          <span>{producto.rareza || 'Rareza editorial'}</span>
         </div>
-        <button className="titulo-tarjeta boton-limpio" onClick={alAbrir}>{producto.nombre}</button>
-        <p className="texto-secundario">{[producto.jugador, producto.equipo, producto.temporada].filter(Boolean).join(' · ') || producto.descripcion || 'Carta Topps coleccionable'}</p>
+        <button className="titulo-tarjeta boton-limpio" onClick={alAbrir}>{producto.jugador || producto.nombre}</button>
+        <p className="texto-secundario">{[producto.equipo, producto.temporada].filter(Boolean).join(' · ') || producto.descripcion || 'Carta Topps coleccionable'}</p>
+        <span className="disponible">{stockDisponible(producto)} disponibles</span>
         <div className="tarjeta-pie">
           <strong>{moneda.format(Number(producto.precio))}</strong>
-          <button className="boton-icono" onClick={alAgregar} aria-label={`Agregar ${producto.nombre} al carrito`}>＋</button>
+          <button className="boton-icono" onClick={alAgregar} aria-label={`Agregar ${producto.nombre} a la bolsa`}>＋</button>
         </div>
       </div>
     </article>
@@ -57,6 +60,7 @@ export function TarjetaSubasta({ subasta, alAbrir, diferenciaServidor = 0 }) {
     return () => window.clearInterval(timer)
   }, [diferenciaServidor])
   const producto = subasta.producto
+  const esDemostracion = /prueba|demo/i.test(`${producto?.nombre || ''} ${producto?.descripcion || ''}`)
   const comienza = ahora === null || new Date(subasta.fecha_inicio).getTime() > ahora
   const activa = ['activa', 'programada'].includes(subasta.estado) && !comienza && new Date(subasta.fecha_finalizacion).getTime() > ahora
   const estado = activa ? 'En vivo' : comienza ? 'Próximamente' : subasta.estado === 'sin_ganador' ? 'Sin ganador' : subasta.estado === 'cancelada' ? 'Cancelada' : 'Finalizada'
@@ -66,9 +70,10 @@ export function TarjetaSubasta({ subasta, alAbrir, diferenciaServidor = 0 }) {
       <button className="tarjeta-imagen boton-limpio" onClick={alAbrir} aria-label={`Ver subasta de ${producto?.nombre || 'carta'}`}>
         <ImagenCarta producto={producto} />
         <span className={`insignia-estado ${activa ? 'insignia-activa' : ''}`}>{estado}</span>
+        {esDemostracion && <span className="tarjeta-demo">Demostración</span>}
       </button>
       <div className="tarjeta-contenido">
-        <div className="tarjeta-etiquetas"><span>Subasta 1V1</span><span>{subasta.cantidad_ofertas || 0} ofertas</span></div>
+        <div className="tarjeta-etiquetas"><span>Subasta 1de1</span><span>{subasta.cantidad_ofertas || 0} ofertas</span></div>
         <button className="titulo-tarjeta boton-limpio" onClick={alAbrir}>{producto?.nombre || 'Carta'}</button>
         <p className="texto-secundario">{etiquetaPrecio}</p>
         <div className="tarjeta-pie">
@@ -86,5 +91,5 @@ export function Cargando() {
 }
 
 export function Vacio({ titulo, texto }) {
-  return <div className="estado-vacio"><span>1V1</span><h3>{titulo}</h3><p>{texto}</p></div>
+  return <div className="estado-vacio"><span>1de1</span><h3>{titulo}</h3><p>{texto}</p></div>
 }

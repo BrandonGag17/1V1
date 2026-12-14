@@ -105,7 +105,7 @@ export default function Admin({ datos, pestana, setPestana, productos, onCrearPr
 
   return (
     <section className="pagina-listado admin-pagina">
-      <div className="titulo-pagina"><span className="sobrelinea">GESTIÓN 1V1</span><h1>Administración</h1><p>Los permisos se validan con el perfil autorizado en Supabase.</p></div>
+      <div className="titulo-pagina"><span className="sobrelinea">GESTIÓN 1de1</span><h1>Administración</h1><p>Los permisos se validan con el perfil autorizado en Supabase.</p></div>
       <div className="pestanas">{[['productos', 'Productos'], ['subastas', 'Publicar subasta'], ['pedidos', 'Pedidos'], ['usuarios', 'Usuarios']].map(([id, nombre]) => <button key={id} className={pestana === id ? 'pestana-activa' : ''} onClick={() => setPestana(id)}>{nombre}</button>)}</div>
       {pestana === 'productos' && <div className="admin-grid">
         <form className="formulario-admin" onSubmit={guardarProducto}>

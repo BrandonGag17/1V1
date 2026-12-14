@@ -1,26 +1,26 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
 
 :root {
   font-family: 'DM Sans', 'Segoe UI', sans-serif;
-  color: #f5e8c8;
-  background: #0d0b08;
+  color: #f5f1e8;
+  background: #090909;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-optical-sizing: auto;
   font-weight: 400;
-  --ink: #f5e8c8;
-  --muted: #bba98a;
-  --paper: #0d0b08;
-  --line: #3b2d1e;
-  --accent: #d9a84b;
-  --accent-dark: #b57a20;
-  --accent-light: #f2d48d;
-  --card: #16120d;
-  --surface: #1d1710;
-  --night: #0d0b08;
-  --night-soft: #1b1711;
+  --ink: #f5f1e8;
+  --muted: #989795;
+  --paper: #090909;
+  --line: #2b2b29;
+  --accent: #c6a15b;
+  --accent-dark: #9a783c;
+  --accent-light: #dbc58f;
+  --card: #111110;
+  --surface: #171716;
+  --night: #090909;
+  --night-soft: #121211;
 }
 
 * { box-sizing: border-box; }

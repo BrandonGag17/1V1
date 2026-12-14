@@ -1,9 +1,9 @@
 .imagen-carta {
   display: grid;
   place-items: center;
-  aspect-ratio: 1 / 1.06;
+  aspect-ratio: 1 / 1.12;
   overflow: hidden;
-  background: var(--surface);
+  background: #171716;
 }
 
 .imagen-carta img {
@@ -11,16 +11,185 @@
   height: 100%;
   display: block;
   object-fit: cover;
+  transition: transform .25s;
+}
+
+.imagen-vacia {
+  position: relative;
+  width: 74%;
+  height: 82%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #c6a15b66;
+  background: #111110;
+}
+
+.imagen-vacia:before,
+.imagen-vacia:after {
+  content: '';
+  position: absolute;
+  border: 1px solid #c6a15b66;
+  border-radius: 50%;
+}
+
+.imagen-vacia:before { width: 170px; height: 170px; }
+.imagen-vacia:after { width: 110px; height: 110px; }
+
+.imagen-vacia span {
+  position: relative;
+  z-index: 1;
+  color: var(--accent);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 31px;
+  font-weight: 700;
 }
 
 .tarjeta {
   overflow: hidden;
-  border: 1px solid #eae8e2;
+  border: 1px solid var(--line);
   background: var(--card);
+  transition: border-color .18s, transform .18s;
+}
+
+.tarjeta:hover {
+  border-color: #6f603e;
+  transform: translateY(-3px);
+}
+
+.tarjeta:hover .imagen-carta img {
+  transform: scale(1.02);
+}
+
+.tarjeta-imagen {
+  position: relative;
+  display: block;
+  width: 100%;
 }
 
 .tarjeta-contenido {
-  padding: 15px;
+  padding: 17px;
+}
+
+.tarjeta-etiquetas {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: #777774;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .9px;
+  text-transform: uppercase;
+}
+
+.tarjeta-etiquetas span:last-child {
+  color: var(--accent-light);
+  text-align: right;
+}
+
+.titulo-tarjeta {
+  display: block;
+  margin: 15px 0 6px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.texto-secundario {
+  min-height: 16px;
+  margin: 0 0 11px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.disponible {
+  display: block;
+  margin-bottom: 16px;
+  color: #777774;
+  font-size: 9px;
+}
+
+.tarjeta-pie {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.tarjeta-pie strong {
+  color: var(--accent);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.boton-icono {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font-size: 20px;
+  transition: background .18s, color .18s, border-color .18s;
+}
+
+.boton-icono:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #090909;
+}
+
+.tarjeta-demo {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 5px 8px;
+  background: #090909e8;
+  color: var(--accent-light);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.insignia-estado {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 6px 8px;
+  background: #090909e8;
+  color: var(--ink);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+}
+
+.insignia-activa {
+  background: var(--accent);
+  color: #090909;
+}
+
+.subasta-tiempo {
+  margin-top: 14px;
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+  color: #777774;
+  font-size: 9px;
+}
+
+.cuenta-regresiva {
+  color: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .estado-vacio,
@@ -31,6 +200,36 @@
   justify-content: center;
   align-items: center;
   padding: 28px;
-  border: 1px dashed #dedbd1;
+  border: 1px dashed var(--line);
   text-align: center;
+}
+
+.estado-vacio > span {
+  color: var(--accent);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.estado-vacio h3 {
+  margin: 10px 0 7px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 20px;
+}
+
+.estado-vacio p,
+.estado-cargando {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.estado-cargando { border: 0; }
+
+@media (max-width: 640px) {
+  .tarjeta-contenido { padding: 12px; }
+  .tarjeta-etiquetas { font-size: 7px; }
+  .titulo-tarjeta { font-size: 18px; }
+  .texto-secundario { font-size: 9px; }
+  .tarjeta-pie strong { font-size: 17px; }
+  .boton-icono { width: 31px; height: 31px; }
 }

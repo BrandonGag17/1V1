@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Header from './components/Header'
+import Footer from './components/Footer'
 import ModalAuth from './components/ModalAuth'
 import Admin from './pages/Admin'
 import Carrito from './pages/Carrito'
@@ -483,23 +484,25 @@ function App() {
         {error && <div className="mensaje mensaje-error" role="alert"><span>{error}</span><button onClick={() => setError('')} aria-label="Cerrar">×</button></div>}
         {aviso && <div className="mensaje mensaje-ok" role="status">{aviso}</div>}
 
-        {detalleActual
-          ? <Detalle elemento={detalleActual} usuario={usuario} cargando={cargando} diferenciaServidor={diferenciaServidor} onOferta={hacerOferta} onAgregar={agregarAlCarrito} onCerrar={() => setDetalle(null)} />
-          : seccion === 'inicio'
-            ? <Inicio catalogo={catalogo} cargando={cargandoCatalogo} diferenciaServidor={diferenciaServidor} onSeccion={setSeccion} onProducto={(p) => abrirDetalle('producto', p)} onSubasta={(s) => abrirDetalle('subasta', s)} onAgregar={agregarAlCarrito} />
-            : seccion === 'tienda'
-              ? <Tienda productos={productosFiltrados} cargando={cargandoCatalogo} busqueda={busqueda} setBusqueda={setBusqueda} orden={orden} setOrden={setOrden} onProducto={(p) => abrirDetalle('producto', p)} onAgregar={agregarAlCarrito} />
-              : seccion === 'subastas'
-                ? <Subastas subastas={catalogo.subastas} cargando={cargandoCatalogo} diferenciaServidor={diferenciaServidor} onSubasta={(s) => abrirDetalle('subasta', s)} />
-                : seccion === 'carrito'
-                  ? <Carrito carrito={carrito} subtotal={subtotalCarrito} cargando={cargando} onExplorar={() => setSeccion('tienda')} onCantidad={cambiarCantidad} onEliminar={(id) => setCarrito((actual) => actual.filter((item) => item.id !== id))} onComprar={completarPedido} onAuth={() => setModalAuth('iniciar')} usuario={usuario} />
-                  : seccion === 'cuenta'
-                    ? <Cuenta usuario={usuario} perfil={perfil} esAdmin={esAdmin} datos={datosCuenta} pestana={pestanaCuenta} setPestana={setPestanaCuenta} onPerfil={actualizarPerfil} onGuardar={guardarDatosPerfil} onAuth={setModalAuth} onSalir={salir} onPagar={async (id) => { try { await iniciarPagoPedido(id) } catch (e) { setError(mensajeError(e)) } }} onLeer={async (id) => { try { await marcarNotificacionLeida(id); await cargarCuenta() } catch (e) { setError(mensajeError(e)) } }} onAdmin={() => setSeccion('admin')} />
-                    : seccion === 'admin' && esAdmin
-                      ? <Admin datos={datosAdmin} pestana={pestanaAdmin} setPestana={setPestanaAdmin} productos={catalogo.productos} onCrearProducto={crearProductoAdmin} onActualizarProducto={actualizarProductoAdmin} onDesactivarProducto={desactivarProductoAdmin} onCrearSubasta={crearSubastaAdmin} onCancelarSubasta={cancelarSubastaAdmin} onEstadoPedido={cambiarEstadoPedidoAdmin} cargando={cargando} />
-                      : <section className="pagina-vacia"><h1>Acceso restringido</h1><p>Iniciá sesión con una cuenta autorizada para acceder al panel.</p><button className="boton-principal" onClick={() => setModalAuth('iniciar')}>Iniciar sesión</button></section>}
+        <div className="contenido-vista" key={detalleActual ? `detalle-${detalleActual.tipo}-${detalleActual.item?.id || ''}` : seccion}>
+          {detalleActual
+            ? <Detalle elemento={detalleActual} usuario={usuario} cargando={cargando} diferenciaServidor={diferenciaServidor} onOferta={hacerOferta} onAgregar={agregarAlCarrito} onCerrar={() => setDetalle(null)} />
+            : seccion === 'inicio'
+              ? <Inicio catalogo={catalogo} productos={productosFiltrados} cargando={cargandoCatalogo} diferenciaServidor={diferenciaServidor} busqueda={busqueda} setBusqueda={setBusqueda} orden={orden} setOrden={setOrden} onSeccion={setSeccion} onProducto={(p) => abrirDetalle('producto', p)} onSubasta={(s) => abrirDetalle('subasta', s)} onAgregar={agregarAlCarrito} />
+              : seccion === 'tienda'
+                ? <Tienda productos={productosFiltrados} cargando={cargandoCatalogo} busqueda={busqueda} setBusqueda={setBusqueda} orden={orden} setOrden={setOrden} onProducto={(p) => abrirDetalle('producto', p)} onAgregar={agregarAlCarrito} />
+                : seccion === 'subastas'
+                  ? <Subastas subastas={catalogo.subastas} cargando={cargandoCatalogo} diferenciaServidor={diferenciaServidor} onSubasta={(s) => abrirDetalle('subasta', s)} />
+                  : seccion === 'carrito'
+                    ? <Carrito carrito={carrito} subtotal={subtotalCarrito} cargando={cargando} onExplorar={() => setSeccion('tienda')} onCantidad={cambiarCantidad} onEliminar={(id) => setCarrito((actual) => actual.filter((item) => item.id !== id))} onComprar={completarPedido} onAuth={() => setModalAuth('iniciar')} usuario={usuario} />
+                    : seccion === 'cuenta'
+                      ? <Cuenta usuario={usuario} perfil={perfil} esAdmin={esAdmin} datos={datosCuenta} pestana={pestanaCuenta} setPestana={setPestanaCuenta} onPerfil={actualizarPerfil} onGuardar={guardarDatosPerfil} onAuth={setModalAuth} onSalir={salir} onPagar={async (id) => { try { await iniciarPagoPedido(id) } catch (e) { setError(mensajeError(e)) } }} onLeer={async (id) => { try { await marcarNotificacionLeida(id); await cargarCuenta() } catch (e) { setError(mensajeError(e)) } }} onAdmin={() => setSeccion('admin')} />
+                      : seccion === 'admin' && esAdmin
+                        ? <Admin datos={datosAdmin} pestana={pestanaAdmin} setPestana={setPestanaAdmin} productos={catalogo.productos} onCrearProducto={crearProductoAdmin} onActualizarProducto={actualizarProductoAdmin} onDesactivarProducto={desactivarProductoAdmin} onCrearSubasta={crearSubastaAdmin} onCancelarSubasta={cancelarSubastaAdmin} onEstadoPedido={cambiarEstadoPedidoAdmin} cargando={cargando} />
+                        : <section className="pagina-vacia"><h1>Acceso restringido</h1><p>Iniciá sesión con una cuenta autorizada para acceder al panel.</p><button className="boton-principal" onClick={() => setModalAuth('iniciar')}>Iniciar sesión</button></section>}
+        </div>
       </main>
-      <footer className="pie-pagina"><span>1V1 — Cartas para quienes viven el juego.</span><span>Comprá directo · Ofertá · Coleccioná</span></footer>
+      <Footer onSeccion={setSeccion} />
       {modalAuth && <ModalAuth tipo={modalAuth} cargando={cargando} onCerrar={() => setModalAuth('')} onTipo={setModalAuth} onSubmit={manejarAuth} />}
     </div>
   )
