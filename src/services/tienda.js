@@ -271,9 +271,13 @@ export async function iniciarPagoPedido(pedidoId) {
   if (errorSesion) throw errorSesion
   if (!sesionActual.session) throw new Error('Tu sesión expiró. Cerrá sesión y volvé a iniciar.')
 
-  const { data: sesionRefrescada, error: errorRefresco } = await cliente.auth.refreshSession()
-  if (errorRefresco) throw errorRefresco
-  const token = sesionRefrescada.session?.access_token ?? sesionActual.session.access_token
+  let token = sesionActual.session.access_token
+  const expiraEn = (sesionActual.session.expires_at ?? 0) * 1000
+  if (expiraEn <= Date.now() + 60_000) {
+    const { data: sesionRefrescada, error: errorRefresco } = await cliente.auth.refreshSession()
+    if (errorRefresco) throw errorRefresco
+    token = sesionRefrescada.session?.access_token ?? token
+  }
   const respuesta = await fetch(`${supabaseUrlPublica}/functions/v1/crear-preferencia-mercadopago`, {
     method: 'POST',
     headers: {

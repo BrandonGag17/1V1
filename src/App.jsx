@@ -338,15 +338,17 @@ function App() {
     try {
       const pedido = await crearPedido(carrito, datosEntrega, datosEntrega.medio_pago)
       setCarrito([])
-      await cargarCatalogo()
       if (datosEntrega.medio_pago === 'mercado_pago') {
         setSeccion('cuenta')
-        await cargarCuenta()
+        setPestanaCuenta('pedidos')
+        void cargarCatalogo().catch((e) => setError(mensajeError(e)))
         await iniciarPagoPedido(pedido.id)
         return
       }
+      await cargarCatalogo()
       notificar(`Pedido ${pedido.numero_pedido || ''} creado. El pago queda pendiente de confirmación.`)
       setSeccion('cuenta')
+      setPestanaCuenta('pedidos')
       await cargarCuenta()
     } catch (e) {
       setError(mensajeError(e))
