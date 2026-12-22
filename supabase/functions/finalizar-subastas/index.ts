@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { enviarCorreosSubastaFinalizada } from '../_shared/email.ts'
 
 Deno.serve(async (request) => {
   if (request.method !== 'POST') return new Response('Método no permitido.', { status: 405 })
@@ -16,6 +17,28 @@ Deno.serve(async (request) => {
   if (error) {
     console.error('Error al finalizar subastas:', error.message)
     return new Response('No se pudieron finalizar las subastas vencidas.', { status: 500 })
+  }
+
+  const { data: pendientes, error: errorPendientes } = await cliente
+    .from('ganadores_subasta')
+    .select('subasta_id')
+    .or('correo_ganador_enviado_at.is.null,correo_vendedor_enviado_at.is.null')
+  if (errorPendientes) {
+    console.error('No se pudieron consultar los correos pendientes:', errorPendientes.message)
+    return new Response('Las subastas finalizaron, pero no se pudieron consultar los correos.', { status: 500 })
+  }
+
+  const errores: string[] = []
+  for (const pendiente of pendientes ?? []) {
+    try {
+      await enviarCorreosSubastaFinalizada(cliente, pendiente.subasta_id)
+    } catch (emailError) {
+      errores.push(emailError instanceof Error ? emailError.message : String(emailError))
+    }
+  }
+  if (errores.length) {
+    console.error('Errores al enviar correos de subastas:', errores.join(' | '))
+    return new Response('Las subastas finalizaron, pero algunos correos fallaron.', { status: 500 })
   }
   return Response.json({ finalizadas: data })
 })

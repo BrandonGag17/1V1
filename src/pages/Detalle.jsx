@@ -29,7 +29,6 @@ export default function Detalle({ elemento, usuario, cargando, diferenciaServido
           ? <form className="formulario-oferta" onSubmit={(event) => { event.preventDefault(); onOferta(item, new FormData(event.currentTarget)) }}>
             <label>Tu oferta (mínimo {moneda.format(minimo)})<input name="importe" type="number" step="1" min={minimo} placeholder={String(minimo)} required disabled={!ofertable || cargando} /></label>
             <button className="boton-principal" disabled={!ofertable || cargando}>{!ofertable ? item.estado === 'cancelada' ? 'Subasta cancelada' : ['finalizada', 'sin_ganador'].includes(item.estado) ? 'Subasta finalizada' : item.estado === 'activa' ? 'Subasta finalizada' : 'Subasta programada' : usuario ? 'Realizar oferta' : 'Iniciá sesión para ofertar'}</button>
-            <small>Las ofertas se validan y registran en PostgreSQL.</small>
           </form>
           : <button className="boton-principal boton-comprar" disabled={!producto?.en_venta || producto?.subastada || !producto?.cantidad_stock} onClick={() => onAgregar(producto)}>Agregar al carrito <span>↗</span></button>}
       </div></div>

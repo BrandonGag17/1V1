@@ -28,7 +28,7 @@ export function CuentaRegresiva({ fecha, diferenciaServidor = 0 }) {
   return <span className="cuenta-regresiva">{dias ? `${dias}d ` : ''}{String(horas).padStart(2, '0')}:{String(minutos).padStart(2, '0')}:{String(segundos).padStart(2, '0')}</span>
 }
 
-export function TarjetaProducto({ producto, alAbrir, alAgregar }) {
+export function TarjetaProducto({ producto, alAbrir, enCarrito = false, alAlternar }) {
   return (
     <article className="tarjeta">
       <button className="tarjeta-imagen boton-limpio" onClick={alAbrir} aria-label={`Ver ${producto.nombre}`}>
@@ -44,7 +44,15 @@ export function TarjetaProducto({ producto, alAbrir, alAgregar }) {
         <span className="disponible">{stockDisponible(producto)} disponibles</span>
         <div className="tarjeta-pie">
           <strong>{moneda.format(Number(producto.precio))}</strong>
-          <button className="boton-icono" onClick={alAgregar} aria-label={`Agregar ${producto.nombre} a la bolsa`}>＋</button>
+          <button
+            className={`boton-icono ${enCarrito ? 'boton-icono-seleccionado' : ''}`}
+            onClick={alAlternar}
+            aria-label={enCarrito ? `Quitar ${producto.nombre} de Mi Carrito` : `Agregar ${producto.nombre} a Mi Carrito`}
+            aria-pressed={enCarrito}
+            title={enCarrito ? 'Quitar de Mi Carrito' : 'Agregar a Mi Carrito'}
+          >
+            🛒
+          </button>
         </div>
       </div>
     </article>

@@ -40,7 +40,8 @@ export default function Inicio({
   onSeccion,
   onProducto,
   onSubasta,
-  onAgregar,
+  carrito,
+  onAlternar,
 }) {
   const subastasVisibles = catalogo.subastas.filter((subasta) => ['programada', 'activa'].includes(subasta.estado))
   const productoDestacado = productos[0] || catalogo.productos[0]
@@ -106,7 +107,7 @@ export default function Inicio({
         {cargando
           ? <Cargando />
           : productos.length
-            ? <div className="rejilla-productos">{productos.slice(0, 4).map((producto) => <TarjetaProducto key={producto.id} producto={producto} alAbrir={() => onProducto(producto)} alAgregar={() => onAgregar(producto)} />)}</div>
+            ? <div className="rejilla-productos">{productos.slice(0, 4).map((producto) => <TarjetaProducto key={producto.id} producto={producto} alAbrir={() => onProducto(producto)} enCarrito={carrito.some((item) => item.id === producto.id)} alAlternar={() => onAlternar(producto)} />)}</div>
             : <Vacio titulo="No encontramos cartas" texto="Probá otra búsqueda o volvé más tarde." />}
       </section>
 

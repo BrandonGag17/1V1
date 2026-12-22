@@ -31,8 +31,8 @@ export default function Header({ seccion, detalle, usuario, perfil, esAdmin, can
         </button>
         <div className="acciones-header">
           <button className="boton-cuenta" onClick={() => navegar('cuenta')}>{usuario ? (perfil?.nombre || 'Mi cuenta') : 'Mi cuenta'}</button>
-          <button className="boton-carrito" onClick={() => navegar('carrito')} aria-label={`Bolsa con ${cantidadCarrito} artículos`}>
-            <span>Bolsa</span>
+          <button className="boton-carrito" onClick={() => navegar('carrito')} aria-label={`Mi Carrito con ${cantidadCarrito} artículos`}>
+            <span>Mi Carrito</span>
             <span className="contador-carrito">{cantidadCarrito}</span>
           </button>
           {esAdmin && <button className="boton-admin" onClick={() => navegar('admin')}>Admin</button>}

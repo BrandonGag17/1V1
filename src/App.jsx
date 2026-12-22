@@ -39,7 +39,8 @@ import { mensajeError, stockDisponible } from './utils/tienda'
 import './App.css'
 
 function App() {
-  const [seccion, setSeccion] = useState(() => localStorage.getItem('1v1-seccion') || 'inicio')
+  const abrirPedidosDesdeCorreo = new URLSearchParams(window.location.search).get('cuenta') === 'pedidos'
+  const [seccion, setSeccion] = useState(() => abrirPedidosDesdeCorreo ? 'cuenta' : localStorage.getItem('1v1-seccion') || 'inicio')
   const [catalogo, setCatalogo] = useState({ productos: [], subastas: [] })
   const [cargandoCatalogo, setCargandoCatalogo] = useState(false)
   const [errorRealtime, setErrorRealtime] = useState(false)
@@ -60,7 +61,7 @@ function App() {
   const [cargando, setCargando] = useState(false)
   const [datosCuenta, setDatosCuenta] = useState({ pedidos: [], ofertas: [], notificaciones: [] })
   const [datosAdmin, setDatosAdmin] = useState({ productos: [], pedidos: [], usuarios: [], subastas: [], ofertas: [] })
-  const [pestanaCuenta, setPestanaCuenta] = useState('datos')
+  const [pestanaCuenta, setPestanaCuenta] = useState(() => abrirPedidosDesdeCorreo ? 'pedidos' : 'datos')
   const [pestanaAdmin, setPestanaAdmin] = useState('productos')
   const [menuMovil, setMenuMovil] = useState(false)
   const cargaCatalogoId = useRef(0)
@@ -140,6 +141,17 @@ function App() {
       listener.subscription.unsubscribe()
     }
   }, [cargarCatalogo, cargarUsuario])
+
+  useEffect(() => {
+    const parametros = new URLSearchParams(window.location.search)
+    if (parametros.get('cuenta') !== 'pedidos') return
+    const timer = window.setTimeout(() => {
+      const url = new URL(window.location.href)
+      url.searchParams.delete('cuenta')
+      window.history.replaceState({}, '', url)
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [])
 
   useEffect(() => {
     const parametros = new URLSearchParams(window.location.search)
@@ -294,6 +306,16 @@ function App() {
       return [...actual, { id: producto.id, nombre: producto.nombre, precio: Number(producto.precio), cantidad: 1, imagenes: producto.imagenes, stock }]
     })
     notificar('Carta agregada al carrito.')
+  }
+
+  function alternarCarrito(producto) {
+    const existente = carrito.find((item) => item.id === producto.id)
+    if (existente) {
+      setCarrito((actual) => actual.filter((item) => item.id !== producto.id))
+      notificar('Carta quitada de Mi Carrito.')
+      return
+    }
+    agregarAlCarrito(producto)
   }
 
   function cambiarCantidad(id, cantidad) {
@@ -545,9 +567,9 @@ function App() {
           {detalleActual
             ? <Detalle elemento={detalleActual} usuario={usuario} cargando={cargando} diferenciaServidor={diferenciaServidor} onOferta={hacerOferta} onAgregar={agregarAlCarrito} onCerrar={() => setDetalle(null)} />
             : seccion === 'inicio'
-              ? <Inicio catalogo={catalogo} productos={productosFiltrados} cargando={cargandoCatalogo} diferenciaServidor={diferenciaServidor} busqueda={busqueda} setBusqueda={setBusqueda} orden={orden} setOrden={setOrden} onSeccion={setSeccion} onProducto={(p) => abrirDetalle('producto', p)} onSubasta={(s) => abrirDetalle('subasta', s)} onAgregar={agregarAlCarrito} />
+              ? <Inicio catalogo={catalogo} productos={productosFiltrados} cargando={cargandoCatalogo} diferenciaServidor={diferenciaServidor} busqueda={busqueda} setBusqueda={setBusqueda} orden={orden} setOrden={setOrden} onSeccion={setSeccion} onProducto={(p) => abrirDetalle('producto', p)} onSubasta={(s) => abrirDetalle('subasta', s)} carrito={carrito} onAlternar={alternarCarrito} />
               : seccion === 'tienda'
-                ? <Tienda productos={productosFiltrados} cargando={cargandoCatalogo} busqueda={busqueda} setBusqueda={setBusqueda} orden={orden} setOrden={setOrden} onProducto={(p) => abrirDetalle('producto', p)} onAgregar={agregarAlCarrito} />
+                ? <Tienda productos={productosFiltrados} cargando={cargandoCatalogo} busqueda={busqueda} setBusqueda={setBusqueda} orden={orden} setOrden={setOrden} onProducto={(p) => abrirDetalle('producto', p)} carrito={carrito} onAlternar={alternarCarrito} />
                 : seccion === 'subastas'
                   ? <Subastas subastas={catalogo.subastas} cargando={cargandoCatalogo} diferenciaServidor={diferenciaServidor} onSubasta={(s) => abrirDetalle('subasta', s)} />
                   : seccion === 'carrito'

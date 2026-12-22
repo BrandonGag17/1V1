@@ -18,7 +18,7 @@ export default function Footer({ onSeccion }) {
         <h2>Ayuda</h2>
         <button onClick={() => onSeccion('cuenta')}>Mi cuenta</button>
         <button onClick={() => onSeccion('tienda')}>Buscar cartas</button>
-        <button onClick={() => onSeccion('carrito')}>Bolsa</button>
+        <button onClick={() => onSeccion('carrito')}>Mi Carrito</button>
       </div>
       <div className="footer-columna">
         <h2>Contacto</h2>

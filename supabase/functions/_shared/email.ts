@@ -136,6 +136,170 @@ export async function enviarCorreoPagoConfirmado(
   return { alreadySent: false }
 }
 
+export async function enviarCorreosSubastaFinalizada(
+  cliente: ClienteSupabase,
+  subastaId: number,
+) {
+  const smtpUser = Deno.env.get('SMTP_USER')
+  const smtpPass = Deno.env.get('SMTP_PASS')
+  const sellerEmail = Deno.env.get('SELLER_EMAIL')
+  const siteUrl = Deno.env.get('SITE_URL')
+  if (!smtpUser || !smtpPass || !sellerEmail || !siteUrl) {
+    throw new Error('Falta configurar SMTP_USER, SMTP_PASS, SELLER_EMAIL y SITE_URL.')
+  }
+
+  const { data: ganador, error: errorGanador } = await cliente.from('ganadores_subasta')
+    .select(`
+      subasta_id,
+      usuario_id,
+      pedido_id,
+      importe_final,
+      correo_ganador_enviado_at,
+      correo_vendedor_enviado_at
+    `)
+    .eq('subasta_id', subastaId)
+    .maybeSingle()
+  if (errorGanador) throw errorGanador
+  if (!ganador?.pedido_id) throw new Error('La subasta no tiene un ganador con pedido.')
+
+  const { data: subasta, error: errorSubasta } = await cliente.from('subastas')
+    .select('id, fecha_finalizacion, producto:productos(nombre)')
+    .eq('id', subastaId)
+    .maybeSingle()
+  if (errorSubasta) throw errorSubasta
+  if (!subasta) throw new Error('No se encontró la subasta finalizada.')
+
+  const { data: comprador, error: errorComprador } = await cliente.from('usuarios')
+    .select('nombre, apellido, correo, telefono')
+    .eq('id', ganador.usuario_id)
+    .maybeSingle()
+  if (errorComprador) throw errorComprador
+  if (!comprador?.correo) throw new Error('El ganador no tiene correo registrado.')
+
+  const { data: pedido, error: errorPedido } = await cliente.from('pedidos')
+    .select(`
+      id,
+      numero_pedido,
+      total,
+      nombre_receptor,
+      telefono_receptor,
+      direccion_envio,
+      localidad,
+      codigo_postal,
+      fecha_creacion
+    `)
+    .eq('id', ganador.pedido_id)
+    .maybeSingle()
+  if (errorPedido) throw errorPedido
+  if (!pedido) throw new Error('No se encontró el pedido del ganador.')
+
+  const smtpHost = Deno.env.get('SMTP_HOST') ?? 'smtp.gmail.com'
+  const smtpPort = Number(Deno.env.get('SMTP_PORT') ?? '587')
+  const smtpSecure = (Deno.env.get('SMTP_SECURE') ?? 'false').toLowerCase() === 'true'
+  const smtpFrom = Deno.env.get('SMTP_FROM') ?? smtpUser
+  const transporter = nodemailer.createTransport({
+    host: smtpHost,
+    port: smtpPort,
+    secure: smtpSecure,
+    auth: { user: smtpUser, pass: smtpPass },
+  })
+
+  const producto = subasta.producto?.nombre ?? 'Carta de la subasta'
+  const fecha = new Date(subasta.fecha_finalizacion).toLocaleString('es-AR')
+  const importe = Number(ganador.importe_final).toLocaleString('es-AR', {
+    style: 'currency',
+    currency: 'ARS',
+  })
+  const enlacePedidos = new URL('/?cuenta=pedidos', siteUrl).toString()
+  const datosGanador = `
+    <p><strong>Ganador:</strong> ${escapar(comprador.nombre)} ${escapar(comprador.apellido)}</p>
+    <p><strong>Email:</strong> ${escapar(comprador.correo)}</p>
+    <p><strong>Teléfono:</strong> ${escapar(comprador.telefono || pedido.telefono_receptor)}</p>
+    <p><strong>Producto:</strong> ${escapar(producto)}</p>
+    <p><strong>Oferta ganadora:</strong> ${escapar(importe)}</p>
+    <p><strong>Pedido:</strong> ${escapar(pedido.numero_pedido)}</p>
+    <p><strong>Finalizó:</strong> ${escapar(fecha)}</p>
+  `
+
+  if (!ganador.correo_ganador_enviado_at) {
+    const claim = await cliente.from('ganadores_subasta')
+      .update({
+        correo_ganador_enviado_at: new Date().toISOString(),
+        correo_ganador_error: null,
+      })
+      .eq('subasta_id', subastaId)
+      .is('correo_ganador_enviado_at', null)
+      .select('subasta_id')
+      .maybeSingle()
+    if (claim.error) throw claim.error
+    if (claim.data) {
+      try {
+        await transporter.sendMail({
+          from: `1de1 <${smtpFrom}>`,
+          to: comprador.correo,
+          subject: `Ganaste la subasta - ${producto}`,
+          html: `
+            <p>Hola ${escapar(comprador.nombre)}, ganaste la subasta de <strong>${escapar(producto)}</strong>.</p>
+            ${datosGanador}
+            <p>Tu pedido ya fue creado. Continuá el pago desde <a href="${enlacePedidos}">Mis pedidos</a>.</p>
+          `,
+          text: `Ganaste la subasta de ${producto}. Oferta: ${importe}. Continuá el pago desde ${enlacePedidos}`,
+        })
+      } catch (error) {
+        await cliente.from('ganadores_subasta')
+          .update({
+            correo_ganador_enviado_at: null,
+            correo_ganador_error: error instanceof Error ? error.message : String(error),
+          })
+          .eq('subasta_id', subastaId)
+        throw error
+      }
+    }
+  }
+
+  if (!ganador.correo_vendedor_enviado_at) {
+    const claim = await cliente.from('ganadores_subasta')
+      .update({
+        correo_vendedor_enviado_at: new Date().toISOString(),
+        correo_vendedor_error: null,
+      })
+      .eq('subasta_id', subastaId)
+      .is('correo_vendedor_enviado_at', null)
+      .select('subasta_id')
+      .maybeSingle()
+    if (claim.error) throw claim.error
+    if (claim.data) {
+      try {
+        await transporter.sendMail({
+          from: `1de1 <${smtpFrom}>`,
+          to: sellerEmail,
+          subject: `Subasta finalizada - Ganador ${comprador.nombre} ${comprador.apellido}`,
+          html: `
+            <p>La subasta finalizó y tiene ganador.</p>
+            ${datosGanador}
+            <p><strong>Datos de entrega registrados:</strong><br>
+            ${escapar(pedido.nombre_receptor)}<br>
+            ${escapar(pedido.telefono_receptor)}<br>
+            ${escapar(pedido.direccion_envio || 'A completar')}<br>
+            ${escapar(pedido.localidad || 'A completar')} - CP ${escapar(pedido.codigo_postal || 'A completar')}</p>
+          `,
+          text: `Subasta finalizada. Ganador ${comprador.nombre} ${comprador.apellido}. Email ${comprador.correo}. Teléfono ${comprador.telefono || pedido.telefono_receptor}. Oferta ${importe}.`,
+        })
+      } catch (error) {
+        await cliente.from('ganadores_subasta')
+          .update({
+            correo_vendedor_enviado_at: null,
+            correo_vendedor_error: error instanceof Error ? error.message : String(error),
+          })
+          .eq('subasta_id', subastaId)
+        throw error
+      }
+    }
+  }
+
+  return { sent: true }
+}
+
 function escapar(valor: unknown) {
   return String(valor ?? '')
     .replaceAll('&', '&amp;')

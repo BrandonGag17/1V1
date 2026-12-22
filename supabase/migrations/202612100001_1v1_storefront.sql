@@ -801,7 +801,7 @@ BEGIN
       WHERE id = v_subasta.producto_id AND cantidad_stock - cantidad_reservada >= 1;
 
       INSERT INTO public.pagos (pedido_id, medio_pago, estado, importe)
-      VALUES (v_pedido_id, 'transferencia', 'pendiente', v_oferta.importe_ofertado);
+      VALUES (v_pedido_id, 'mercado_pago', 'pendiente', v_oferta.importe_ofertado);
       UPDATE public.ganadores_subasta SET pedido_id = v_pedido_id
       WHERE subasta_id = v_subasta.id;
 
