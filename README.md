@@ -104,4 +104,4 @@ Enviá el encabezado `x-cron-secret` con el mismo valor de `CRON_SECRET`. La hor
 
 ## Pendiente para una versión completa
 
-Faltan credenciales/configuración real de Supabase, correo y Mercado Pago, además de la gestión visual completa de envíos, carga de imágenes en Storage, edición de subastas ya publicadas, seguimiento detallado de pagos/ganadores y ajustes de compra específicos del negocio. Los pedidos impagos vencen a las 72 horas al ejecutar el cron; los pagos de Mercado Pago que lleguen tarde se reconcilian y, si ya no hay stock, se notifican para revisión manual.
+La confirmación de pagos y los correos de subastas requieren configurar SMTP y las credenciales productivas de Mercado Pago. Los pedidos impagos vencen a las 72 horas al ejecutar el cron; los pagos de Mercado Pago que lleguen tarde se reconcilian y, si ya no hay stock, se notifican para revisión manual. Faltan la gestión visual completa de envíos, carga de imágenes en Storage, edición de subastas ya publicadas, seguimiento detallado de pagos/ganadores y ajustes de compra específicos del negocio.
