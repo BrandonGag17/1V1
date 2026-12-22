@@ -45,13 +45,17 @@ export function TarjetaProducto({ producto, alAbrir, enCarrito = false, alAltern
         <div className="tarjeta-pie">
           <strong>{moneda.format(Number(producto.precio))}</strong>
           <button
-            className={`boton-icono ${enCarrito ? 'boton-icono-seleccionado' : ''}`}
+            className={`boton-icono boton-carrito-producto ${enCarrito ? 'boton-icono-seleccionado' : ''}`}
             onClick={alAlternar}
             aria-label={enCarrito ? `Quitar ${producto.nombre} de Mi Carrito` : `Agregar ${producto.nombre} a Mi Carrito`}
             aria-pressed={enCarrito}
             title={enCarrito ? 'Quitar de Mi Carrito' : 'Agregar a Mi Carrito'}
           >
-            🛒
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 1.9-1.4L20.5 8H6" />
+              <circle cx="10" cy="19" r="1.25" />
+              <circle cx="17" cy="19" r="1.25" />
+            </svg>
           </button>
         </div>
       </div>
