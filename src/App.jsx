@@ -32,6 +32,7 @@ import {
   obtenerOfertasUsuario,
   obtenerPedidos,
   obtenerPerfil,
+  reconciliarPagoPedido,
   sincronizarCarritoUsuario,
 } from './services/tienda'
 import { mensajeError, stockDisponible } from './utils/tienda'
@@ -139,6 +140,42 @@ function App() {
       listener.subscription.unsubscribe()
     }
   }, [cargarCatalogo, cargarUsuario])
+
+  useEffect(() => {
+    const parametros = new URLSearchParams(window.location.search)
+    if (!usuario || parametros.get('pago') !== 'pendiente') return undefined
+
+    let cancelado = false
+    async function reconciliarRetorno() {
+      try {
+        const pedidos = await obtenerPedidos(usuario.id)
+        const pendiente = pedidos.find((pedido) =>
+          pedido.estado === 'pendiente_pago'
+          && pedido.pagos?.some((pago) =>
+            pago.medio_pago === 'mercado_pago' && pago.estado === 'pendiente'
+          )
+        )
+        if (pendiente && !cancelado) {
+          const resultado = await reconciliarPagoPedido(pendiente.id)
+          if (resultado?.estado === 'aprobado') {
+            await cargarCuenta()
+            setSeccion('cuenta')
+            setPestanaCuenta('pedidos')
+            notificar('Pago confirmado. Tu pedido quedó registrado.')
+          }
+        }
+      } catch (e) {
+        if (!cancelado) setError(mensajeError(e))
+      } finally {
+        const url = new URL(window.location.href)
+        url.searchParams.delete('pago')
+        window.history.replaceState({}, '', url)
+      }
+    }
+
+    reconciliarRetorno()
+    return () => { cancelado = true }
+  }, [usuario, cargarCuenta])
 
   useEffect(() => {
     if (!usuario) {
@@ -288,6 +325,7 @@ function App() {
       setModalAuth('iniciar')
       return
     }
+
     if (!perfil?.nombre || !perfil?.apellido || !perfil?.telefono || !perfil?.fecha_nacimiento) {
       setSeccion('cuenta')
       setError('Completá tus datos personales antes de comprar.')
@@ -314,6 +352,21 @@ function App() {
       setError(mensajeError(e))
     } finally {
       setCargando(false)
+    }
+  }
+
+  async function continuarPagoPedido(pedidoId) {
+    try {
+      const resultado = await reconciliarPagoPedido(pedidoId)
+      await cargarCuenta()
+      if (resultado?.estado === 'aprobado') {
+        setPestanaCuenta('pedidos')
+        notificar('Pago confirmado. Tu pedido quedó registrado.')
+        return
+      }
+      await iniciarPagoPedido(pedidoId)
+    } catch (e) {
+      setError(mensajeError(e))
     }
   }
 
@@ -496,7 +549,7 @@ function App() {
                   : seccion === 'carrito'
                     ? <Carrito carrito={carrito} subtotal={subtotalCarrito} cargando={cargando} onExplorar={() => setSeccion('tienda')} onCantidad={cambiarCantidad} onEliminar={(id) => setCarrito((actual) => actual.filter((item) => item.id !== id))} onComprar={completarPedido} onAuth={() => setModalAuth('iniciar')} usuario={usuario} />
                     : seccion === 'cuenta'
-                      ? <Cuenta usuario={usuario} perfil={perfil} esAdmin={esAdmin} datos={datosCuenta} pestana={pestanaCuenta} setPestana={setPestanaCuenta} onPerfil={actualizarPerfil} onGuardar={guardarDatosPerfil} onAuth={setModalAuth} onSalir={salir} onPagar={async (id) => { try { await iniciarPagoPedido(id) } catch (e) { setError(mensajeError(e)) } }} onLeer={async (id) => { try { await marcarNotificacionLeida(id); await cargarCuenta() } catch (e) { setError(mensajeError(e)) } }} onAdmin={() => setSeccion('admin')} />
+                      ? <Cuenta usuario={usuario} perfil={perfil} esAdmin={esAdmin} datos={datosCuenta} pestana={pestanaCuenta} setPestana={setPestanaCuenta} onPerfil={actualizarPerfil} onGuardar={guardarDatosPerfil} onAuth={setModalAuth} onSalir={salir} onPagar={continuarPagoPedido} onLeer={async (id) => { try { await marcarNotificacionLeida(id); await cargarCuenta() } catch (e) { setError(mensajeError(e)) } }} onAdmin={() => setSeccion('admin')} />
                       : seccion === 'admin' && esAdmin
                         ? <Admin datos={datosAdmin} pestana={pestanaAdmin} setPestana={setPestanaAdmin} productos={catalogo.productos} onCrearProducto={crearProductoAdmin} onActualizarProducto={actualizarProductoAdmin} onDesactivarProducto={desactivarProductoAdmin} onCrearSubasta={crearSubastaAdmin} onCancelarSubasta={cancelarSubastaAdmin} onEstadoPedido={cambiarEstadoPedidoAdmin} cargando={cargando} />
                         : <section className="pagina-vacia"><h1>Acceso restringido</h1><p>Iniciá sesión con una cuenta autorizada para acceder al panel.</p><button className="boton-principal" onClick={() => setModalAuth('iniciar')}>Iniciar sesión</button></section>}

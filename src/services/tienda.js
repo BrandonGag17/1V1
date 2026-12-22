@@ -270,3 +270,12 @@ export async function iniciarPagoPedido(pedidoId) {
   if (!data?.checkout_url) throw new Error('Mercado Pago no devolvió una URL de checkout.')
   window.location.assign(data.checkout_url)
 }
+
+export async function reconciliarPagoPedido(pedidoId) {
+  const cliente = exigirSupabase()
+  const { data, error } = await cliente.functions.invoke('reconciliar-pago-mercadopago', {
+    body: { pedido_id: pedidoId },
+  })
+  if (error) throw error
+  return data
+}

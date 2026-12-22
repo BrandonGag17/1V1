@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { enviarCorreoPagoConfirmado } from '../_shared/email.ts'
 
 const cabeceras = { 'Content-Type': 'application/json' }
 
@@ -56,6 +57,12 @@ Deno.serve(async (request) => {
   if (errorRegistro && !errorRegistro.message.includes('no está pendiente de pago')) {
     console.error('No se pudo registrar el pago confirmado:', errorRegistro.message)
     return responder({ error: 'No se pudo registrar el pago.' }, 500)
+  }
+  try {
+    await enviarCorreoPagoConfirmado(cliente, pedido.id)
+  } catch (error) {
+    console.error('El pago fue confirmado, pero el correo falló:', error)
+    return responder({ error: 'El pago fue confirmado, pero el correo falló.' }, 500)
   }
   return responder({ received: true }, 200)
 })
