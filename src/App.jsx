@@ -341,6 +341,7 @@ function App() {
       if (datosEntrega.medio_pago === 'mercado_pago') {
         setSeccion('cuenta')
         setPestanaCuenta('pedidos')
+        setAviso('Abriendo Mercado Pago…')
         void cargarCatalogo().catch((e) => setError(mensajeError(e)))
         await iniciarPagoPedido(pedido.id)
         return
@@ -351,6 +352,7 @@ function App() {
       setPestanaCuenta('pedidos')
       await cargarCuenta()
     } catch (e) {
+      setAviso('')
       setError(mensajeError(e))
     } finally {
       setCargando(false)
