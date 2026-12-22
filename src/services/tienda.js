@@ -263,10 +263,29 @@ export async function actualizarEstadoPedido(id, estado) {
 
 export async function iniciarPagoPedido(pedidoId) {
   const cliente = exigirSupabase()
+  const { data: sesionActual, error: errorSesion } = await cliente.auth.getSession()
+  if (errorSesion) throw errorSesion
+  if (!sesionActual.session) throw new Error('Tu sesión expiró. Cerrá sesión y volvé a iniciar.')
+
+  const { data: sesionRefrescada, error: errorRefresco } = await cliente.auth.refreshSession()
+  if (errorRefresco) throw errorRefresco
+  const token = sesionRefrescada.session?.access_token ?? sesionActual.session.access_token
   const { data, error } = await cliente.functions.invoke('crear-preferencia-mercadopago', {
     body: { pedido_id: pedidoId },
+    headers: { Authorization: `Bearer ${token}` },
   })
-  if (error) throw error
+  if (error) {
+    let detalle = ''
+    if (error.context && typeof error.context.json === 'function') {
+      try {
+        const cuerpo = await error.context.json()
+        detalle = cuerpo?.error ? ` ${cuerpo.error}` : ''
+      } catch {
+        detalle = ''
+      }
+    }
+    throw new Error(`Mercado Pago no pudo iniciar el checkout.${detalle}`)
+  }
   if (!data?.checkout_url) throw new Error('Mercado Pago no devolvió una URL de checkout.')
   window.location.assign(data.checkout_url)
 }
