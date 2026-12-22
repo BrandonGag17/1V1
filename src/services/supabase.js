@@ -11,4 +11,7 @@ export const supabase = supabaseUrl && supabaseAnonKey
   ? createClient(supabaseUrl, supabaseAnonKey)
   : null
 
+export const supabaseUrlPublica = supabaseUrl
+export const supabaseAnonKeyPublica = supabaseAnonKey
+
 export const configurationSupabasePendiente = !supabase

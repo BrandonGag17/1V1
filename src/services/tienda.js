@@ -1,4 +1,8 @@
-import { supabase } from './supabase'
+import {
+  supabase,
+  supabaseAnonKeyPublica,
+  supabaseUrlPublica,
+} from './supabase'
 
 function exigirSupabase() {
   if (!supabase) {
@@ -270,24 +274,27 @@ export async function iniciarPagoPedido(pedidoId) {
   const { data: sesionRefrescada, error: errorRefresco } = await cliente.auth.refreshSession()
   if (errorRefresco) throw errorRefresco
   const token = sesionRefrescada.session?.access_token ?? sesionActual.session.access_token
-  const { data, error } = await cliente.functions.invoke('crear-preferencia-mercadopago', {
-    body: { pedido_id: pedidoId },
-    headers: { Authorization: `Bearer ${token}` },
+  const respuesta = await fetch(`${supabaseUrlPublica}/functions/v1/crear-preferencia-mercadopago`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      apikey: supabaseAnonKeyPublica,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ pedido_id: pedidoId }),
   })
-  if (error) {
-    let detalle = ''
-    if (error.context && typeof error.context.json === 'function') {
-      try {
-        const cuerpo = await error.context.json()
-        detalle = cuerpo?.error ? ` ${cuerpo.error}` : ''
-      } catch {
-        detalle = ''
-      }
-    }
-    throw new Error(`Mercado Pago no pudo iniciar el checkout.${detalle}`)
+  let cuerpo
+  try {
+    cuerpo = await respuesta.json()
+  } catch {
+    cuerpo = null
   }
-  if (!data?.checkout_url) throw new Error('Mercado Pago no devolvió una URL de checkout.')
-  window.location.assign(data.checkout_url)
+  if (!respuesta.ok) {
+    const detalle = cuerpo?.error || cuerpo?.message || `HTTP ${respuesta.status}`
+    throw new Error(`Mercado Pago no pudo iniciar el checkout. ${detalle}`)
+  }
+  if (!cuerpo?.checkout_url) throw new Error('Mercado Pago no devolvió una URL de checkout.')
+  window.location.assign(cuerpo.checkout_url)
 }
 
 export async function reconciliarPagoPedido(pedidoId) {
