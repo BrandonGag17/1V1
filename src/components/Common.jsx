@@ -35,13 +35,10 @@ export function TarjetaProducto({ producto, alAbrir, enCarrito = false, alAltern
         <ImagenCarta producto={producto} />
       </button>
       <div className="tarjeta-contenido">
-        <div className="tarjeta-etiquetas">
-          <span>{producto.coleccion || 'Colección 1de1'}</span>
-          <span>{producto.rareza || 'Rareza editorial'}</span>
-        </div>
+        <div className="tarjeta-etiquetas"><span>{producto.genero?.nombre || producto.coleccion || 'Colección 1de1'}</span></div>
         <button className="titulo-tarjeta boton-limpio" onClick={alAbrir}>{producto.jugador || producto.nombre}</button>
         <p className="texto-secundario">{[producto.equipo, producto.temporada].filter(Boolean).join(' · ') || producto.descripcion || 'Carta Topps coleccionable'}</p>
-        <span className="disponible">{stockDisponible(producto)} disponibles</span>
+        <span className={`disponible ${stockDisponible(producto) > 0 ? 'stock-disponible' : 'stock-agotado'}`}>{stockDisponible(producto) > 0 ? 'En Stock' : 'Sin Stock'}</span>
         <div className="tarjeta-pie">
           <strong>{moneda.format(Number(producto.precio))}</strong>
           <button
@@ -63,7 +60,7 @@ export function TarjetaProducto({ producto, alAbrir, enCarrito = false, alAltern
   )
 }
 
-export function TarjetaSubasta({ subasta, alAbrir, diferenciaServidor = 0 }) {
+export function TarjetaSubasta({ subasta, alAbrir, diferenciaServidor = 0, etiquetaTienda = false }) {
   const [ahora, setAhora] = useState(null)
   useEffect(() => {
     const timer = window.setInterval(() => setAhora(Date.now() + diferenciaServidor), 1000)
@@ -78,7 +75,9 @@ export function TarjetaSubasta({ subasta, alAbrir, diferenciaServidor = 0 }) {
     <article className="tarjeta tarjeta-subasta">
       <button className="tarjeta-imagen boton-limpio" onClick={alAbrir} aria-label={`Ver subasta de ${producto?.nombre || 'carta'}`}>
         <ImagenCarta producto={producto} />
-        {estado !== 'Finalizada' && <span className={`insignia-estado ${activa ? 'insignia-activa' : ''}`}>{estado}</span>}
+        {etiquetaTienda
+          ? <span className="insignia-estado insignia-subasta">En Subasta</span>
+          : estado !== 'Finalizada' && <span className={`insignia-estado ${activa ? 'insignia-activa' : ''}`}>{estado}</span>}
       </button>
       <div className="tarjeta-contenido">
         <div className="tarjeta-etiquetas"><span>Subasta 1de1</span><span>{subasta.cantidad_ofertas || 0} ofertas</span></div>

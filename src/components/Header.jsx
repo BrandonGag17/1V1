@@ -7,9 +7,14 @@ const secciones = [
   ['subastas', 'Subastas'],
 ]
 
-export default function Header({ seccion, detalle, usuario, perfil, esAdmin, cantidadCarrito, menuMovil, setMenuMovil, onSeccion, onDetalle }) {
+export default function Header({ seccion, detalle, usuario, perfil, esAdmin, cantidadCarrito, menuMovil, setMenuMovil, onSeccion, onDetalle, generos, generoSeleccionado, onGenero }) {
   function navegar(id) {
     onSeccion(id)
+    onDetalle(null)
+    setMenuMovil(false)
+  }
+  function seleccionarGenero(nombre) {
+    onGenero(nombre)
     onDetalle(null)
     setMenuMovil(false)
   }
@@ -42,6 +47,9 @@ export default function Header({ seccion, detalle, usuario, perfil, esAdmin, can
           <span />
         </button>
       </div>
+      {generos.length > 0 && <nav className="barra-generos" aria-label="Géneros de cartas">
+        {generos.map((genero) => <button key={genero.id} className={generoSeleccionado === genero.nombre ? 'genero-header-activo' : ''} onClick={() => seleccionarGenero(genero.nombre)}>{genero.nombre}</button>)}
+      </nav>}
     </header>
   )
 }

@@ -31,7 +31,7 @@ export default function Tienda({
         ? <div className="rejilla-productos">{productos.map((producto) => {
           const subasta = subastasPorProducto.get(producto.id)
           return subasta
-            ? <TarjetaSubasta key={`subasta-${subasta.id}`} subasta={subasta} diferenciaServidor={diferenciaServidor} alAbrir={() => onSubasta(subasta)} />
+            ? <TarjetaSubasta key={`subasta-${subasta.id}`} subasta={subasta} diferenciaServidor={diferenciaServidor} etiquetaTienda alAbrir={() => onSubasta(subasta)} />
             : <TarjetaProducto key={`producto-${producto.id}`} producto={producto} alAbrir={() => onProducto(producto)} enCarrito={carrito.some((item) => item.id === producto.id)} alAlternar={() => onAlternar(producto)} />
         })}</div>
         : <Vacio titulo="No encontramos cartas" texto="Probá con otra búsqueda o volvé más tarde." />}

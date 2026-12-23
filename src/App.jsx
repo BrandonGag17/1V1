@@ -578,7 +578,7 @@ function App() {
 
   return (
     <div className="app-shell">
-      <Header seccion={seccion} detalle={detalle} usuario={usuario} perfil={perfil} esAdmin={esAdmin} cantidadCarrito={cantidadCarrito} menuMovil={menuMovil} setMenuMovil={setMenuMovil} onSeccion={setSeccion} onDetalle={setDetalle} />
+      <Header seccion={seccion} detalle={detalle} usuario={usuario} perfil={perfil} esAdmin={esAdmin} cantidadCarrito={cantidadCarrito} menuMovil={menuMovil} setMenuMovil={setMenuMovil} onSeccion={setSeccion} onDetalle={setDetalle} generos={catalogo.generos} generoSeleccionado={generoSeleccionado} onGenero={(genero) => { setGeneroSeleccionado(genero); setSeccion('tienda') }} />
       <main>
         {configurationSupabasePendiente && (
           <div className="aviso-configuracion">

@@ -53,12 +53,14 @@
   overflow: hidden;
   border: 1px solid var(--line);
   background: var(--card);
-  transition: border-color .18s, transform .18s;
+  box-shadow: 0 10px 36px #0005;
+  transition: border-color .18s, transform .18s, box-shadow .18s;
 }
 
 .tarjeta:hover {
   border-color: #6f603e;
   transform: translateY(-3px);
+  box-shadow: 0 16px 42px #0008, 0 0 24px #c6a15b16;
 }
 
 .tarjeta:hover .imagen-carta img {
@@ -116,6 +118,14 @@
   margin-bottom: 16px;
   color: #777774;
   font-size: 9px;
+}
+
+.stock-disponible {
+  color: var(--accent-light);
+}
+
+.stock-agotado {
+  color: #9d6258;
 }
 
 .tarjeta-pie {
@@ -185,6 +195,13 @@
   font-weight: 700;
   letter-spacing: .8px;
   text-transform: uppercase;
+}
+
+.insignia-subasta {
+  border: 1px solid #c6a15b88;
+  background: #090909e8;
+  color: var(--accent-light);
+  box-shadow: 0 0 16px #c6a15b33;
 }
 
 .insignia-activa {
