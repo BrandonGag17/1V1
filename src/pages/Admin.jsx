@@ -24,6 +24,7 @@ function borradorInicial() {
     temporada: '',
     rareza: '',
     estado_conservacion: '',
+    genero: '',
     imagen: '',
     precio: '',
     cantidad_stock: '1',
@@ -44,7 +45,7 @@ function leerBorrador() {
   }
 }
 
-export default function Admin({ datos, pestana, setPestana, productos, onCrearProducto, onActualizarProducto, onDesactivarProducto, onCrearSubasta, onCancelarSubasta, onEstadoPedido, cargando }) {
+export default function Admin({ datos, pestana, setPestana, productos, onCrearProducto, onActualizarProducto, onGeneroProducto, onDesactivarProducto, onCrearSubasta, onCancelarSubasta, onEstadoPedido, cargando }) {
   const [borrador, setBorrador] = useState(leerBorrador)
   const opcionesEstado = ['confirmado', 'preparando', 'enviado', 'entregado', 'cancelado']
   const productoEditar = datos.productos.find((producto) => producto.id === borrador.productoEditarId)
@@ -71,6 +72,7 @@ export default function Admin({ datos, pestana, setPestana, productos, onCrearPr
       temporada: producto.temporada || '',
       rareza: producto.rareza || '',
       estado_conservacion: producto.estado_conservacion || '',
+      genero: producto.genero?.nombre || '',
       imagen: producto.imagenes?.[0] || '',
       precio: String(producto.precio || ''),
       cantidad_stock: String(producto.cantidad_stock || 1),
@@ -119,6 +121,7 @@ export default function Admin({ datos, pestana, setPestana, productos, onCrearPr
           <div className="campos-dobles"><label>Jugador<input value={borrador.jugador} onChange={(event) => actualizarCampo('jugador', event.target.value)} /></label><label>Equipo<input value={borrador.equipo} onChange={(event) => actualizarCampo('equipo', event.target.value)} /></label></div>
           <div className="campos-dobles"><label>Colección<input value={borrador.coleccion} onChange={(event) => actualizarCampo('coleccion', event.target.value)} /></label><label>Temporada<input value={borrador.temporada} onChange={(event) => actualizarCampo('temporada', event.target.value)} /></label></div>
           <div className="campos-dobles"><label>Rareza<input value={borrador.rareza} onChange={(event) => actualizarCampo('rareza', event.target.value)} /></label><label>Conservación<input value={borrador.estado_conservacion} onChange={(event) => actualizarCampo('estado_conservacion', event.target.value)} /></label></div>
+          <label>Género<input list="generos-cartas" value={borrador.genero} onChange={(event) => actualizarCampo('genero', event.target.value)} placeholder="Ej.: Basketball, Fútbol, Marvel" required /><datalist id="generos-cartas">{datos.generos.map((genero) => <option key={genero.id} value={genero.nombre} />)}</datalist></label>
           <label>URL de imagen<input type="url" value={borrador.imagen} onChange={(event) => actualizarCampo('imagen', event.target.value)} /></label>
           <div className="campos-dobles"><label>Precio ARS<input type="number" min="1" step="1" value={borrador.precio} onChange={(event) => actualizarCampo('precio', event.target.value)} required /></label><label>Stock<input type="number" min="1" step="1" value={borrador.cantidad_stock} onChange={(event) => actualizarCampo('cantidad_stock', event.target.value)} required /></label></div>
           {borrador.modo === 'subasta' && <>
@@ -129,7 +132,7 @@ export default function Admin({ datos, pestana, setPestana, productos, onCrearPr
           <button className="boton-principal" disabled={cargando}>{esEdicion ? 'Guardar cambios' : borrador.modo === 'subasta' ? 'Crear producto en subasta' : 'Crear producto'}</button>
           {esEdicion && <button className="boton-texto" type="button" onClick={nuevaCarta}>Cancelar edición</button>}
         </form>
-        <div className="admin-listado"><h2>Cartas registradas ({datos.productos.length})</h2>{datos.productos.map((p) => <div className="fila-admin fila-producto-admin" key={p.id}><ImagenCarta producto={p} /><div><strong>{p.nombre}</strong><span>{p.en_venta ? 'Venta directa' : p.subastada ? 'En subasta' : p.disponible ? 'No disponible' : 'Desactivada'} · {stockDisponible(p)} disponibles</span></div><strong>{moneda.format(Number(p.precio))}</strong><button className="boton-secundario boton-chico" disabled={p.subastada} title={p.subastada ? 'Cancelá la subasta antes de editar la carta.' : 'Editar carta'} onClick={() => editarProducto(p)}>Editar</button>{p.disponible && <button className="boton-texto boton-desactivar" onClick={() => { if (window.confirm(`¿Desactivar "${p.nombre}"?`)) onDesactivarProducto(p.id) }}>Desactivar</button>}</div>)}</div>
+        <div className="admin-listado"><h2>Cartas registradas ({datos.productos.length})</h2>{datos.productos.map((p) => <div className="fila-admin fila-producto-admin" key={p.id}><ImagenCarta producto={p} /><div><strong>{p.nombre}</strong><span>{p.en_venta ? 'Venta directa' : p.subastada ? 'En subasta' : p.disponible ? 'No disponible' : 'Desactivada'} · {stockDisponible(p)} disponibles</span><label className="genero-admin">Género<input key={`${p.id}-${p.genero?.nombre || ''}`} list="generos-cartas" defaultValue={p.genero?.nombre || ''} onBlur={(event) => { const genero = event.target.value.trim(); if (genero && genero !== p.genero?.nombre) onGeneroProducto(p.id, genero) }} required /></label></div><strong>{moneda.format(Number(p.precio))}</strong><button className="boton-secundario boton-chico" disabled={p.subastada} title={p.subastada ? 'Cancelá la subasta antes de editar la carta.' : 'Editar carta'} onClick={() => editarProducto(p)}>Editar</button>{p.disponible && <button className="boton-texto boton-desactivar" onClick={() => { if (window.confirm(`¿Desactivar "${p.nombre}"?`)) onDesactivarProducto(p.id) }}>Desactivar</button>}</div>)}</div>
       </div>}
       {pestana === 'subastas' && <div className="admin-grid">
         <form className="formulario-admin formulario-subasta" onSubmit={onCrearSubasta}>

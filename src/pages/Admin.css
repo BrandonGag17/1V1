@@ -5,6 +5,24 @@
   align-items: start;
 }
 
+.genero-admin {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.genero-admin input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  background: #0d0d0d;
+  color: var(--ink);
+  font-size: 11px;
+}
+
 .formulario-admin {
   display: grid;
   gap: 13px;

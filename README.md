@@ -54,6 +54,7 @@ En **Authentication → URL Configuration**, configurá el `Site URL` y los redi
 ## Funcionalidades listas
 
 - Catálogo, búsqueda, orden por precio, detalle de carta, disponibilidad, carrito persistido en el navegador y datos de entrega.
+- Géneros de cartas administrables: la creación exige género, se reutiliza el género existente o se crea uno nuevo, y la tienda filtra cartas directas y subastadas por género.
 - Consultas de catálogo desde Supabase, sin productos inventados; los estados vacíos indican cuando aún no hay cartas.
 - Alta e inicio/cierre de sesión, recuperación de contraseña, edición de perfil e historial de pedidos/ofertas/notificaciones.
 - Creación de pedidos desde RPC transaccional que calcula precios desde PostgreSQL, bloquea productos y reserva stock. Los pedidos no se consideran pagos hasta una confirmación verificada.

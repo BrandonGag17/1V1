@@ -15,6 +15,7 @@ import {
 } from './services/supabase'
 import {
   actualizarEstadoPedido,
+  actualizarGeneroProducto,
   actualizarProducto,
   cancelarSubasta,
   crearOferta,
@@ -41,7 +42,7 @@ import './App.css'
 function App() {
   const abrirPedidosDesdeCorreo = new URLSearchParams(window.location.search).get('cuenta') === 'pedidos'
   const [seccion, setSeccion] = useState(() => abrirPedidosDesdeCorreo ? 'cuenta' : localStorage.getItem('1v1-seccion') || 'inicio')
-  const [catalogo, setCatalogo] = useState({ productos: [], subastas: [] })
+  const [catalogo, setCatalogo] = useState({ productos: [], cartas: [], generos: [], subastas: [] })
   const [cargandoCatalogo, setCargandoCatalogo] = useState(false)
   const [errorRealtime, setErrorRealtime] = useState(false)
   const [usuario, setUsuario] = useState(null)
@@ -52,6 +53,7 @@ function App() {
   })
   const [busqueda, setBusqueda] = useState('')
   const [orden, setOrden] = useState('recientes')
+  const [generoSeleccionado, setGeneroSeleccionado] = useState('Todas')
   const [detalle, setDetalle] = useState(() => {
     try { return JSON.parse(localStorage.getItem('1v1-detalle') || 'null') } catch { return null }
   })
@@ -60,7 +62,7 @@ function App() {
   const [modalAuth, setModalAuth] = useState('')
   const [cargando, setCargando] = useState(false)
   const [datosCuenta, setDatosCuenta] = useState({ pedidos: [], ofertas: [], notificaciones: [] })
-  const [datosAdmin, setDatosAdmin] = useState({ productos: [], pedidos: [], usuarios: [], subastas: [], ofertas: [] })
+  const [datosAdmin, setDatosAdmin] = useState({ productos: [], generos: [], pedidos: [], usuarios: [], subastas: [], ofertas: [] })
   const [pestanaCuenta, setPestanaCuenta] = useState(() => abrirPedidosDesdeCorreo ? 'pedidos' : 'datos')
   const [pestanaAdmin, setPestanaAdmin] = useState('productos')
   const [menuMovil, setMenuMovil] = useState(false)
@@ -263,6 +265,17 @@ function App() {
     if (orden === 'mayor') return filtrados.sort((a, b) => Number(b.precio) - Number(a.precio))
     return filtrados
   }, [catalogo.productos, busqueda, orden])
+
+  const cartasFiltradas = useMemo(() => {
+    const termino = busqueda.trim().toLocaleLowerCase('es')
+    const filtradas = catalogo.cartas.filter((producto) =>
+      (generoSeleccionado === 'Todas' || producto.genero?.nombre === generoSeleccionado)
+      && [producto.nombre, producto.jugador, producto.equipo, producto.coleccion, producto.descripcion, producto.genero?.nombre]
+        .some((valor) => valor?.toLocaleLowerCase('es').includes(termino)))
+    if (orden === 'menor') return filtradas.sort((a, b) => Number(a.precio) - Number(b.precio))
+    if (orden === 'mayor') return filtradas.sort((a, b) => Number(b.precio) - Number(a.precio))
+    return filtradas
+  }, [catalogo.cartas, busqueda, generoSeleccionado, orden])
 
   const detalleActual = useMemo(() => {
     if (!detalle?.item?.id) return detalle
@@ -485,6 +498,20 @@ function App() {
     }
   }
 
+  async function actualizarGeneroProductoAdmin(id, genero) {
+    setCargando(true)
+    try {
+      await actualizarGeneroProducto(id, genero)
+      setDatosAdmin(await obtenerDatosAdmin())
+      await cargarCatalogo()
+      notificar(`Género actualizado a "${genero}".`)
+    } catch (e) {
+      setError(mensajeError(e))
+    } finally {
+      setCargando(false)
+    }
+  }
+
   async function desactivarProductoAdmin(id) {
     try {
       await desactivarProducto(id)
@@ -569,7 +596,7 @@ function App() {
             : seccion === 'inicio'
               ? <Inicio catalogo={catalogo} productos={productosFiltrados} cargando={cargandoCatalogo} diferenciaServidor={diferenciaServidor} busqueda={busqueda} setBusqueda={setBusqueda} orden={orden} setOrden={setOrden} onSeccion={setSeccion} onProducto={(p) => abrirDetalle('producto', p)} onSubasta={(s) => abrirDetalle('subasta', s)} carrito={carrito} onAlternar={alternarCarrito} />
               : seccion === 'tienda'
-                ? <Tienda productos={productosFiltrados} cargando={cargandoCatalogo} busqueda={busqueda} setBusqueda={setBusqueda} orden={orden} setOrden={setOrden} onProducto={(p) => abrirDetalle('producto', p)} carrito={carrito} onAlternar={alternarCarrito} />
+                ? <Tienda productos={cartasFiltradas} generos={catalogo.generos} generoSeleccionado={generoSeleccionado} setGeneroSeleccionado={setGeneroSeleccionado} subastas={catalogo.subastas} diferenciaServidor={diferenciaServidor} cargando={cargandoCatalogo} busqueda={busqueda} setBusqueda={setBusqueda} orden={orden} setOrden={setOrden} onProducto={(p) => abrirDetalle('producto', p)} onSubasta={(s) => abrirDetalle('subasta', s)} carrito={carrito} onAlternar={alternarCarrito} />
                 : seccion === 'subastas'
                   ? <Subastas subastas={catalogo.subastas} cargando={cargandoCatalogo} diferenciaServidor={diferenciaServidor} onSubasta={(s) => abrirDetalle('subasta', s)} />
                   : seccion === 'carrito'
@@ -577,7 +604,7 @@ function App() {
                     : seccion === 'cuenta'
                       ? <Cuenta usuario={usuario} perfil={perfil} esAdmin={esAdmin} datos={datosCuenta} pestana={pestanaCuenta} setPestana={setPestanaCuenta} onPerfil={actualizarPerfil} onGuardar={guardarDatosPerfil} onAuth={setModalAuth} onSalir={salir} onPagar={continuarPagoPedido} onLeer={async (id) => { try { await marcarNotificacionLeida(id); await cargarCuenta() } catch (e) { setError(mensajeError(e)) } }} onAdmin={() => setSeccion('admin')} />
                       : seccion === 'admin' && esAdmin
-                        ? <Admin datos={datosAdmin} pestana={pestanaAdmin} setPestana={setPestanaAdmin} productos={catalogo.productos} onCrearProducto={crearProductoAdmin} onActualizarProducto={actualizarProductoAdmin} onDesactivarProducto={desactivarProductoAdmin} onCrearSubasta={crearSubastaAdmin} onCancelarSubasta={cancelarSubastaAdmin} onEstadoPedido={cambiarEstadoPedidoAdmin} cargando={cargando} />
+                        ? <Admin datos={datosAdmin} pestana={pestanaAdmin} setPestana={setPestanaAdmin} productos={catalogo.productos} onCrearProducto={crearProductoAdmin} onActualizarProducto={actualizarProductoAdmin} onGeneroProducto={actualizarGeneroProductoAdmin} onDesactivarProducto={desactivarProductoAdmin} onCrearSubasta={crearSubastaAdmin} onCancelarSubasta={cancelarSubastaAdmin} onEstadoPedido={cambiarEstadoPedidoAdmin} cargando={cargando} />
                         : <section className="pagina-vacia"><h1>Acceso restringido</h1><p>Iniciá sesión con una cuenta autorizada para acceder al panel.</p><button className="boton-principal" onClick={() => setModalAuth('iniciar')}>Iniciar sesión</button></section>}
         </div>
       </main>

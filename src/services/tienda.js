@@ -13,12 +13,16 @@ function exigirSupabase() {
 
 export async function obtenerCatalogo() {
   const cliente = exigirSupabase()
-  const [productos, subastas, hora] = await Promise.all([
-    cliente.from('productos').select('*').eq('disponible', true).eq('en_venta', true).eq('subastada', false).order('fecha_creacion', { ascending: false }),
-    cliente.from('subastas').select('*, producto:productos(*)').order('fecha_finalizacion'),
+  const [productos, cartas, generos, subastas, hora] = await Promise.all([
+    cliente.from('productos').select('*, genero:generos(*)').eq('disponible', true).eq('en_venta', true).eq('subastada', false).order('fecha_creacion', { ascending: false }),
+    cliente.from('productos').select('*, genero:generos(*)').eq('disponible', true).or('en_venta.eq.true,subastada.eq.true').order('fecha_creacion', { ascending: false }),
+    cliente.from('generos').select('*').order('nombre'),
+    cliente.from('subastas').select('*, producto:productos(*, genero:generos(*))').order('fecha_finalizacion'),
     cliente.rpc('hora_servidor'),
   ])
   if (productos.error) throw productos.error
+  if (cartas.error) throw cartas.error
+  if (generos.error) throw generos.error
   if (subastas.error) throw subastas.error
   if (hora.error) throw hora.error
   const subastasConConteo = await Promise.all((subastas.data ?? []).map(async (subasta) => {
@@ -28,6 +32,8 @@ export async function obtenerCatalogo() {
   }))
   return {
     productos: productos.data ?? [],
+    cartas: cartas.data ?? [],
+    generos: generos.data ?? [],
     subastas: subastasConConteo,
     diferenciaServidor: new Date(hora.data).getTime() - Date.now(),
   }
@@ -177,6 +183,7 @@ export async function crearProducto(producto) {
     p_precio_reserva: producto.modo_subasta && producto.precio_reserva ? Number(producto.precio_reserva) : null,
     p_fecha_inicio: producto.modo_subasta ? new Date(producto.fecha_inicio).toISOString() : null,
     p_fecha_finalizacion: producto.modo_subasta ? new Date(producto.fecha_finalizacion).toISOString() : null,
+    p_genero: producto.genero,
   })
   if (error) throw error
   return data
@@ -203,6 +210,16 @@ export async function actualizarProducto(id, producto) {
     p_precio_reserva: producto.modo_subasta && producto.precio_reserva ? Number(producto.precio_reserva) : null,
     p_fecha_inicio: producto.modo_subasta ? new Date(producto.fecha_inicio).toISOString() : null,
     p_fecha_finalizacion: producto.modo_subasta ? new Date(producto.fecha_finalizacion).toISOString() : null,
+    p_genero: producto.genero,
+  })
+  if (error) throw error
+}
+
+export async function actualizarGeneroProducto(id, genero) {
+  const cliente = exigirSupabase()
+  const { error } = await cliente.rpc('actualizar_genero_producto_admin', {
+    p_producto_id: id,
+    p_genero: genero,
   })
   if (error) throw error
 }
@@ -235,20 +252,23 @@ export async function cancelarSubasta(id) {
 
 export async function obtenerDatosAdmin() {
   const cliente = exigirSupabase()
-  const [productos, pedidos, usuarios, subastas, ofertas] = await Promise.all([
-    cliente.from('productos').select('*').order('fecha_creacion', { ascending: false }),
+  const [productos, generos, pedidos, usuarios, subastas, ofertas] = await Promise.all([
+    cliente.from('productos').select('*, genero:generos(*)').order('fecha_creacion', { ascending: false }),
+    cliente.from('generos').select('*').order('nombre'),
     cliente.from('pedidos').select('*, detalles_pedido(*), pagos(*)').order('fecha_creacion', { ascending: false }),
     cliente.from('usuarios').select('id, nombre, apellido, correo, fecha_registro').order('fecha_registro', { ascending: false }),
     cliente.from('subastas').select('*, producto:productos(nombre)').order('fecha_finalizacion', { ascending: false }),
     cliente.from('ofertas').select('*').order('fecha_oferta', { ascending: false }),
   ])
   if (productos.error) throw productos.error
+  if (generos.error) throw generos.error
   if (pedidos.error) throw pedidos.error
   if (usuarios.error) throw usuarios.error
   if (subastas.error) throw subastas.error
   if (ofertas.error) throw ofertas.error
   return {
     productos: productos.data ?? [],
+    generos: generos.data ?? [],
     pedidos: pedidos.data ?? [],
     usuarios: usuarios.data ?? [],
     subastas: subastas.data ?? [],
