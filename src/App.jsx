@@ -63,6 +63,7 @@ function App() {
   const [error, setError] = useState('')
   const [aviso, setAviso] = useState('')
   const [modalAuth, setModalAuth] = useState('')
+  const [registroPendiente, setRegistroPendiente] = useState(null)
   const [cargando, setCargando] = useState(false)
   const [datosCuenta, setDatosCuenta] = useState({ pedidos: [], ofertas: [], notificaciones: [] })
   const [datosAdmin, setDatosAdmin] = useState({ productos: [], generos: [], pedidos: [], usuarios: [], subastas: [], ofertas: [] })
@@ -466,14 +467,41 @@ function App() {
     setError('')
     try {
       if (modalAuth === 'registro') {
-        const { error: authError } = await supabase.auth.signUp({
+        const { error: authError } = await supabase.auth.signInWithOtp({
           email: valores.correo,
-          password: valores.contrasena,
-          options: { data: { nombre: valores.nombre, apellido: valores.apellido } },
+          options: {
+            shouldCreateUser: true,
+            data: { nombre: valores.nombre, apellido: valores.apellido },
+          },
         })
         if (authError) throw authError
+        setRegistroPendiente({
+          correo: valores.correo,
+          contrasena: valores.contrasena,
+          nombre: valores.nombre,
+          apellido: valores.apellido,
+        })
+        setModalAuth('verificar')
+        notificar('Ingresá el código que enviamos a tu correo.')
+      } else if (modalAuth === 'verificar') {
+        if (!registroPendiente) throw new Error('Volvé a solicitar el código.')
+        const { error: otpError } = await supabase.auth.verifyOtp({
+          email: registroPendiente.correo,
+          token: valores.codigo,
+          type: 'email',
+        })
+        if (otpError) throw otpError
+        const { error: passwordError } = await supabase.auth.updateUser({
+          password: registroPendiente.contrasena,
+          data: {
+            nombre: registroPendiente.nombre,
+            apellido: registroPendiente.apellido,
+          },
+        })
+        if (passwordError) throw passwordError
+        setRegistroPendiente(null)
         setModalAuth('')
-        notificar('Revisá tu correo para confirmar el registro.')
+        notificar('Correo confirmado. Sesión iniciada.')
       } else if (modalAuth === 'recuperar') {
         const { error: authError } = await supabase.auth.resetPasswordForEmail(valores.correo)
         if (authError) throw authError
@@ -644,7 +672,7 @@ function App() {
         </div>
       </main>
       <Footer onSeccion={setSeccion} />
-      {modalAuth && <ModalAuth tipo={modalAuth} cargando={cargando} onCerrar={() => setModalAuth('')} onTipo={setModalAuth} onSubmit={manejarAuth} />}
+      {modalAuth && <ModalAuth tipo={modalAuth} correoPendiente={registroPendiente?.correo} cargando={cargando} onCerrar={() => { setModalAuth(''); setRegistroPendiente(null) }} onTipo={setModalAuth} onSubmit={manejarAuth} />}
     </div>
   )
 }
