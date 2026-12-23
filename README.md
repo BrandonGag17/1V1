@@ -90,14 +90,20 @@ La Edge Function usa `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` del entorno ad
 
 ## Finalización programada de subastas
 
-La función PostgreSQL `finalizar_subastas_vencidas()` adjudica la oferta válida más alta, evalúa la reserva, crea el pedido pendiente de pago y notifica a los participantes. Desplegá la función protegida por secreto:
+La función PostgreSQL `finalizar_subastas_vencidas()` adjudica la oferta válida más alta, evalúa la reserva, crea el pedido pendiente de pago y notifica a los participantes. El workflow `.github/workflows/finalizar-subastas.yml` ejecuta la función cada minuto y abre/actualiza una incidencia si falla.
+
+Configurá estos secretos en GitHub Actions:
+
+- `SUPABASE_CRON_SECRET`: debe ser idéntico al secreto `CRON_SECRET` de Supabase.
+
+Configurá `CRON_SECRET` en Supabase:
 
 ```bash
 supabase functions deploy finalizar-subastas
 supabase secrets set CRON_SECRET=un-secreto-aleatorio-largo
 ```
 
-Configurá un cron externo para hacer `POST` cada minuto a:
+También se puede configurar un cron externo para hacer `POST` cada minuto a:
 
 `https://<project-ref>.supabase.co/functions/v1/finalizar-subastas`
 

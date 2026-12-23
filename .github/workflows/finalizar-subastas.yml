@@ -1,0 +1,74 @@
+name: Finalizar subastas y pedidos vencidos
+
+on:
+  schedule:
+    - cron: '* * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: finalizar-subastas
+  cancel-in-progress: false
+
+jobs:
+  ejecutar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      FUNCTION_URL: https://ffmzugjssgbbpehuaepu.supabase.co/functions/v1/finalizar-subastas
+    steps:
+      - name: Ejecutar tarea operativa
+        id: ejecutar
+        continue-on-error: true
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 120 \
+            --request POST \
+            --header "x-cron-secret: ${{ secrets.SUPABASE_CRON_SECRET }}" \
+            --header "Content-Type: application/json" \
+            "$FUNCTION_URL"
+
+      - name: Crear alerta de operación
+        if: steps.ejecutar.outcome == 'failure'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = '[Operación] Finalizar subastas falló';
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: 'operacion',
+              per_page: 100,
+            });
+            const existing = issues.find((issue) => issue.title === title);
+            const body = [
+              'La tarea programada de subastas no respondió correctamente.',
+              '',
+              `Run: ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
+              `Hora: ${new Date().toISOString()}`,
+              '',
+              'Revisar logs, `CRON_SECRET`, la Edge Function y `ejecuciones_operativas`.',
+            ].join('\n');
+            if (existing) {
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                body,
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body,
+                labels: ['operacion'],
+              });
+            }
+
+      - name: Marcar ejecución fallida
+        if: steps.ejecutar.outcome == 'failure'
+        run: exit 1
