@@ -250,11 +250,22 @@
   text-align: center;
 }
 
-.estado-vacio > span {
-  color: var(--accent);
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 30px;
-  font-weight: 700;
+.estado-vacio > .estado-vacio-marca {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #090909;
+  font-family: Manrope, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: -.35px;
+  line-height: 1;
+  box-shadow: 0 0 18px #c6a15b55;
 }
 
 .estado-vacio h3 {

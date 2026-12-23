@@ -104,5 +104,5 @@ export function Cargando() {
 }
 
 export function Vacio({ titulo, texto }) {
-  return <div className="estado-vacio"><span>1de1</span><h3>{titulo}</h3><p>{texto}</p></div>
+  return <div className="estado-vacio"><span className="estado-vacio-marca">1de1</span><h3>{titulo}</h3><p>{texto}</p></div>
 }

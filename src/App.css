@@ -84,11 +84,6 @@ h1, h2, h3, p { margin-top: 0; }
 .buscador input { flex: 1; border: 0; outline: 0; font-size: 12px; }
 .ordenar { display: flex; align-items: center; gap: 12px; color: #858178; font-size: 11px; }
 .ordenar select, .formulario-entrega select, .formulario-admin select { padding: 9px; border: 1px solid #c6a15b45; border-radius: 5px; background: var(--card); color: var(--ink); font-size: 11px; box-shadow: 0 0 14px #c6a15b10; }
-.estado-vacio, .estado-cargando { min-height: 185px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 28px; border: 1px dashed var(--line); text-align: center; }
-.estado-vacio > span { display: grid; place-items: center; width: 35px; height: 35px; margin-bottom: 12px; border-radius: 50%; background: var(--accent); font: 800 11px Manrope, sans-serif; }
-.estado-vacio h3 { margin: 0 0 7px; font: 600 15px Manrope, sans-serif; }
-.estado-vacio p, .estado-cargando { color: #bba98a; font-size: 11px; }
-.estado-cargando { border: 0; }
 .aviso-configuracion { margin: 18px 0 0; padding: 13px 17px; border: 1px solid var(--accent-dark); background: #1b150d; }
 .aviso-configuracion span { font-size: 12px; font-weight: 700; }
 .aviso-configuracion p { margin: 4px 0 0; color: #bba98a; font-size: 11px; }
