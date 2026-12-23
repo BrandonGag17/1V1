@@ -28,6 +28,9 @@ export async function enviarCorreoPagoConfirmado(
     .select(`
       id,
       numero_pedido,
+      tipo,
+      subtotal,
+      costo_envio,
       total,
       usuario_id,
       nombre_receptor,
@@ -36,7 +39,8 @@ export async function enviarCorreoPagoConfirmado(
       localidad,
       codigo_postal,
       fecha_creacion,
-      detalles_pedido(nombre_producto, cantidad, precio_unitario, subtotal)
+      detalles_pedido(nombre_producto, cantidad, precio_unitario, subtotal),
+      pagos(medio_pago, estado, importe)
     `)
     .eq('id', pedidoId)
     .maybeSingle()
@@ -44,7 +48,7 @@ export async function enviarCorreoPagoConfirmado(
   if (!pedido) throw new Error('No se encontró el pedido confirmado.')
 
   const { data: comprador, error: errorComprador } = await cliente.from('usuarios')
-    .select('nombre, apellido, correo')
+    .select('nombre, apellido, correo, telefono')
     .eq('id', pedido.usuario_id)
     .maybeSingle()
   if (errorComprador) throw errorComprador
@@ -74,41 +78,56 @@ export async function enviarCorreoPagoConfirmado(
   })
 
   const fecha = new Date(pedido.fecha_creacion).toLocaleString('es-AR')
-  const total = Number(pedido.total).toLocaleString('es-AR', {
-    style: 'currency',
-    currency: 'ARS',
-  })
+  const subtotal = formatearPesos(pedido.subtotal ?? pedido.total)
+  const costoEnvio = formatearPesos(pedido.costo_envio ?? 0)
+  const total = formatearPesos(pedido.total)
   const detalles = pedido.detalles_pedido ?? []
-  const filas = detalles.map((detalle) => `
-    <tr>
-      <td>${escapar(detalle.nombre_producto)}</td>
-      <td>${detalle.cantidad}</td>
-      <td>${Number(detalle.precio_unitario).toLocaleString('es-AR', { style: 'currency', currency: 'ARS' })}</td>
-      <td>${Number(detalle.subtotal).toLocaleString('es-AR', { style: 'currency', currency: 'ARS' })}</td>
-    </tr>
-  `).join('')
-
-  const contenido = `
-    <h2>Pago confirmado - Pedido ${escapar(pedido.numero_pedido)}</h2>
-    <p>Fecha: ${escapar(fecha)}</p>
-    <p>Total: <strong>${escapar(total)}</strong></p>
-    <table border="1" cellpadding="6" cellspacing="0">
-      <thead><tr><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th></tr></thead>
-      <tbody>${filas}</tbody>
-    </table>
-    <h3>Datos de entrega</h3>
-    <p>${escapar(pedido.nombre_receptor)}<br>
-    ${escapar(pedido.telefono_receptor)}<br>
-    ${escapar(pedido.direccion_envio)}<br>
-    ${escapar(pedido.localidad)} - CP ${escapar(pedido.codigo_postal)}</p>
-  `
+  const medioPago = pedido.pagos?.find((item: { medio_pago?: string }) =>
+    item.medio_pago === 'mercado_pago'
+  )?.medio_pago ?? 'Mercado Pago'
+  const medioPagoEtiqueta = medioPago === 'mercado_pago' ? 'Mercado Pago' : medioPago
+  const tipoCompra = pedido.tipo === 'subasta' ? 'Subasta ganada' : 'Compra directa'
+  const siteUrl = Deno.env.get('SITE_URL') ?? 'https://1de1.vercel.app'
+  const logoUrl = new URL('/logo.png', siteUrl).toString()
+  const contenidoComprador = plantillaCompra({
+    logoUrl,
+    titulo: 'Pago confirmado',
+    subtitulo: tipoCompra,
+    saludo: `Hola ${[comprador.nombre, comprador.apellido].filter(Boolean).join(' ')},`,
+    mensaje: 'Tu pago fue confirmado correctamente.',
+    pedidoNumero: pedido.numero_pedido,
+    fecha,
+    comprador,
+    pedido,
+    detalles,
+    subtotal,
+    costoEnvio,
+    total,
+    medioPago: medioPagoEtiqueta,
+  })
+  const contenidoVendedor = plantillaCompra({
+    logoUrl,
+    titulo: 'Nueva venta',
+    subtitulo: tipoCompra,
+    saludo: 'Hola,',
+    mensaje: 'Se confirmó una nueva compra en 1de1.',
+    pedidoNumero: pedido.numero_pedido,
+    fecha,
+    comprador,
+    pedido,
+    detalles,
+    subtotal,
+    costoEnvio,
+    total,
+    medioPago: medioPagoEtiqueta,
+  })
 
   try {
     await transporter.sendMail({
       from: `1de1 <${smtpFrom}>`,
       to: comprador.correo,
       subject: `Pago confirmado - Pedido ${pedido.numero_pedido}`,
-      html: `<p>Hola ${escapar(comprador.nombre)} ${escapar(comprador.apellido)},</p>${contenido}`,
+      html: contenidoComprador,
       text: `Pago confirmado. Pedido ${pedido.numero_pedido}. Total ${total}.`,
     })
 
@@ -116,11 +135,7 @@ export async function enviarCorreoPagoConfirmado(
       from: `1de1 <${smtpFrom}>`,
       to: sellerEmail,
       subject: `Nueva venta - Pedido ${pedido.numero_pedido}`,
-      html: `
-        <p>Se confirmó una nueva compra.</p>
-        <p>Comprador: ${escapar(comprador.nombre)} ${escapar(comprador.apellido)} (${escapar(comprador.correo)})</p>
-        ${contenido}
-      `,
+      html: contenidoVendedor,
       text: `Nueva venta. Pedido ${pedido.numero_pedido}. Comprador ${comprador.correo}. Total ${total}.`,
     })
   } catch (error) {
@@ -307,4 +322,145 @@ function escapar(valor: unknown) {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#039;')
+}
+
+function formatearPesos(valor: unknown) {
+  return Number(valor || 0).toLocaleString('es-AR', {
+    style: 'currency',
+    currency: 'ARS',
+  })
+}
+
+type DatosPlantillaCompra = {
+  logoUrl: string
+  titulo: string
+  subtitulo: string
+  saludo: string
+  mensaje: string
+  pedidoNumero: string
+  fecha: string
+  comprador: {
+    nombre?: string
+    apellido?: string
+    correo?: string
+    telefono?: string
+  }
+  pedido: {
+    nombre_receptor?: string
+    telefono_receptor?: string
+    direccion_envio?: string
+    localidad?: string
+    codigo_postal?: string
+  }
+  detalles: Array<{
+    nombre_producto?: string
+    cantidad?: number
+    precio_unitario?: number
+    subtotal?: number
+  }>
+  subtotal: string
+  costoEnvio: string
+  total: string
+  medioPago: string
+}
+
+function plantillaCompra(datos: DatosPlantillaCompra) {
+  const filas = datos.detalles.map((detalle) => `
+    <tr>
+      <td>${escapar(detalle.nombre_producto)}</td>
+      <td align="center">${escapar(detalle.cantidad)}</td>
+      <td align="right">${formatearPesos(detalle.precio_unitario)}</td>
+      <td align="right">${formatearPesos(detalle.subtotal)}</td>
+    </tr>
+  `).join('')
+
+  const nombreComprador = `${datos.comprador.nombre ?? ''} ${datos.comprador.apellido ?? ''}`.trim()
+  const direccion = [
+    datos.pedido.direccion_envio,
+    datos.pedido.localidad,
+    datos.pedido.codigo_postal ? `CP ${datos.pedido.codigo_postal}` : '',
+  ].filter(Boolean).map((valor) => escapar(valor)).join('<br>')
+
+  return `
+<!doctype html>
+<html lang="es">
+  <body style="margin:0;padding:24px;background:#090909;color:#f5f2eb;font-family:Arial,Helvetica,sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:680px;margin:0 auto;background:#111;background:#111111;border:1px solid #2a2a2a;">
+      <tr>
+        <td align="center" style="padding:28px 24px 18px;border-bottom:1px solid #333;">
+          <img src="${escapar(datos.logoUrl)}" alt="1de1" width="150" style="display:block;width:150px;height:auto;">
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:28px 28px 12px;">
+          <p style="margin:0 0 8px;color:#c5a25d;font-size:12px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;">${escapar(datos.subtitulo)}</p>
+          <h1 style="margin:0;color:#fff;font-size:30px;line-height:1.2;">${escapar(datos.titulo)}</h1>
+          <p style="margin:14px 0 0;color:#d0cec8;font-size:15px;line-height:1.6;">${escapar(datos.saludo)} ${escapar(datos.mensaje)}</p>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:12px 28px;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="10" border="0" style="background:#181818;border:1px solid #333;">
+            <tr><td style="color:#aaa;font-size:13px;">Pedido</td><td align="right" style="color:#fff;font-weight:bold;">${escapar(datos.pedidoNumero)}</td></tr>
+            <tr><td style="color:#aaa;font-size:13px;">Fecha</td><td align="right" style="color:#fff;">${escapar(datos.fecha)}</td></tr>
+            <tr><td style="color:#aaa;font-size:13px;">Estado</td><td align="right" style="color:#c5a25d;font-weight:bold;">Pago aprobado</td></tr>
+          </table>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:12px 28px;">
+          <h2 style="margin:0 0 10px;color:#fff;font-size:18px;">Detalle de la compra</h2>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="10" border="0" style="border-collapse:collapse;border:1px solid #333;">
+            <tr style="background:#c5a25d;color:#090909;">
+              <th align="left">Producto</th><th align="center">Cant.</th><th align="right">Precio</th><th align="right">Subtotal</th>
+            </tr>
+            ${filas}
+          </table>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:8px 28px 18px;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="8" border="0" style="border-top:1px solid #333;">
+            <tr><td style="color:#bbb;">Subtotal productos</td><td align="right" style="color:#fff;">${escapar(datos.subtotal)}</td></tr>
+            <tr><td style="color:#bbb;">Envío</td><td align="right" style="color:#fff;">${escapar(datos.costoEnvio)}</td></tr>
+            <tr><td style="color:#bbb;">Recargo medio de pago</td><td align="right" style="color:#fff;">$0,00</td></tr>
+            <tr><td style="color:#fff;font-size:18px;font-weight:bold;">Total</td><td align="right" style="color:#c5a25d;font-size:20px;font-weight:bold;">${escapar(datos.total)}</td></tr>
+          </table>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:12px 28px 28px;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+            <tr>
+              <td width="50%" valign="top" style="padding-right:12px;">
+                <h3 style="margin:0 0 8px;color:#fff;font-size:16px;">Datos de entrega</h3>
+                <p style="margin:0;color:#cfcfcf;font-size:14px;line-height:1.7;">
+                  ${escapar(datos.pedido.nombre_receptor)}<br>
+                  ${direccion}<br>
+                  Tel.: ${escapar(datos.pedido.telefono_receptor)}
+                </p>
+              </td>
+              <td width="50%" valign="top" style="padding-left:12px;">
+                <h3 style="margin:0 0 8px;color:#fff;font-size:16px;">Datos del comprador</h3>
+                <p style="margin:0;color:#cfcfcf;font-size:14px;line-height:1.7;">
+                  ${escapar(nombreComprador)}<br>
+                  ${escapar(datos.comprador.correo)}<br>
+                  Tel.: ${escapar(datos.comprador.telefono || datos.pedido.telefono_receptor)}
+                </p>
+                <p style="margin:12px 0 0;color:#cfcfcf;font-size:14px;"><strong style="color:#fff;">Pago:</strong> ${escapar(datos.medioPago)}</p>
+                <p style="margin:6px 0 0;color:#cfcfcf;font-size:14px;"><strong style="color:#fff;">Entrega:</strong> A coordinar</p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+      <tr>
+        <td align="center" style="padding:18px 28px;background:#080808;border-top:1px solid #333;color:#777;font-size:12px;">
+          1de1 · El coleccionismo, a otro nivel.
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+  `
 }
