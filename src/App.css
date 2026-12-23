@@ -86,7 +86,7 @@ h1, h2, h3, p { margin-top: 0; }
 .detalle-pagina { padding-top: 40px; }
 .volver { margin-bottom: 25px; }
 .detalle-grid { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(300px, .92fr); gap: 9%; align-items: start; }
-.detalle-imagen { aspect-ratio: 1 / 1.1; max-height: 580px; }
+.detalle-imagen { aspect-ratio: auto; max-height: none; }
 .detalle-info { padding-top: 20px; }
 .detalle-info h1 { margin: 15px 0; font-size: 42px; letter-spacing: -2px; }
 .detalle-info > p { color: #bba98a; font-size: 13px; line-height: 1.7; }
@@ -196,7 +196,6 @@ h1, h2, h3, p { margin-top: 0; }
   .buscador { width: 100%; }
   .ordenar { justify-content: space-between; }
   .detalle-grid { grid-template-columns: 1fr; gap: 22px; }
-  .detalle-imagen { max-height: 460px; }
   .detalle-info { padding-top: 0; }
   .detalle-info h1 { font-size: 34px; }
   .carrito-layout { grid-template-columns: 1fr; }

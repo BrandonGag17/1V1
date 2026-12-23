@@ -1,16 +1,18 @@
 .imagen-carta {
   display: grid;
   place-items: center;
-  aspect-ratio: 1 / 1.12;
-  overflow: hidden;
+  overflow: visible;
   background: #171716;
 }
 
+.imagen-carta:has(.imagen-vacia) {
+  aspect-ratio: 1 / 1.12;
+  overflow: hidden;
+}
+
 .imagen-carta img {
-  width: auto;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100%;
+  width: 100%;
+  height: auto;
   display: block;
   object-fit: contain;
   transition: transform .25s;
