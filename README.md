@@ -49,7 +49,7 @@ Después de iniciar sesión con esa cuenta, el botón **Admin** abre el panel. E
 
 ## Autenticación
 
-En **Authentication → URL Configuration**, configurá el `Site URL` y los redirect URLs de desarrollo/producción. En **Authentication → Providers**, habilitá correo y contraseña. Para que el alta envíe un código de 6 dígitos en vez de un enlace, en **Authentication → Email Templates → Magic Link** usá `{{ .Token }}` en el cuerpo del correo (el contenido puede ser personalizado), y dejá de usar `{{ .ConfirmationURL }}` para ese mensaje. El trigger de la migración crea el perfil `usuarios` al registrar una cuenta. El registro del usuario solicita nombre y apellido; teléfono y fecha de nacimiento se completan en Mi cuenta antes de confirmar una compra.
+En **Authentication → URL Configuration**, configurá el `Site URL` y los redirect URLs de desarrollo/producción. En **Authentication → Providers**, habilitá correo y contraseña. Para que el alta envíe un código de 6 dígitos en vez de un enlace, configurá tanto **Authentication → Email Templates → Confirm signup** como **Magic Link** con `{{ .Token }}` en el cuerpo del correo (el contenido puede ser personalizado), y dejá de usar `{{ .ConfirmationURL }}` en ambas plantillas. El trigger de la migración crea el perfil `usuarios` al registrar una cuenta. El registro del usuario solicita nombre y apellido; teléfono y fecha de nacimiento se completan en Mi cuenta antes de confirmar una compra.
 
 ## Funcionalidades listas
 
