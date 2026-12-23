@@ -40,14 +40,15 @@
   padding: 8px 56px;
   overflow-x: auto;
   border-bottom: 1px solid var(--line);
-  background: linear-gradient(90deg, #090909, #17140d 50%, #090909);
+  background: linear-gradient(90deg, #090909, #2a210f 50%, #090909);
+  box-shadow: inset 0 0 30px #c6a15b1f;
 }
 
 .barra-generos button {
   flex: 0 0 auto;
   padding: 7px 15px;
   border: 1px solid #3a3428;
-  border-radius: 999px;
+  border-radius: 7px;
   background: #10100f;
   color: #aaa69d;
   font-size: 9px;
@@ -131,18 +132,21 @@
   gap: 10px;
   padding: 0 13px;
   border: 1px solid var(--line);
+  border-radius: 5px;
   background: transparent;
   color: var(--ink);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: .7px;
   text-transform: uppercase;
-  transition: border-color .18s, color .18s;
+  box-shadow: 0 0 16px #c6a15b12;
+  transition: border-color .18s, color .18s, box-shadow .18s;
 }
 
 .boton-carrito:hover {
   border-color: var(--accent);
   color: var(--accent-light);
+  box-shadow: 0 0 22px #c6a15b45;
 }
 
 .contador-carrito {

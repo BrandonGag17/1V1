@@ -7,9 +7,12 @@
   margin: 0;
   padding: 0 56px;
   background:
-    radial-gradient(circle at 50% 0, #c6a15b12, transparent 28%),
-    radial-gradient(circle at 8% 52%, #c6a15b08, transparent 22%),
+    radial-gradient(circle at 50% 0, #c6a15b24, transparent 30%),
+    radial-gradient(circle at 10% 34%, #c6a15b1d, transparent 25%),
+    radial-gradient(circle at 88% 58%, #c6a15b1a, transparent 27%),
+    radial-gradient(circle at 22% 86%, #c6a15b16, transparent 26%),
     var(--night);
+  background-attachment: fixed;
   color: var(--ink);
 }
 .contenido-vista {
@@ -39,17 +42,17 @@
   justify-content: start;
 }
 h1, h2, h3, p { margin-top: 0; }
-.sobrelinea { display: inline-flex; align-items: center; gap: 9px; color: var(--accent-light); font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+.sobrelinea { display: inline-flex; align-items: center; gap: 9px; color: var(--accent-light); font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; text-shadow: 0 0 14px #c6a15b55; }
 .sobrelinea i { width: 18px; height: 1px; background: var(--accent); }
-.boton-principal { display: inline-flex; justify-content: center; align-items: center; gap: 14px; min-height: 46px; padding: 0 22px; border: 1px solid var(--accent); border-radius: 0; background: var(--accent); color: #090909; font-size: 12px; font-weight: 700; letter-spacing: .3px; transition: background .18s, color .18s, border-color .18s; }
-.boton-principal:hover:not(:disabled) { background: transparent; color: var(--accent-light); border-color: var(--accent-light); }
+.boton-principal { display: inline-flex; justify-content: center; align-items: center; gap: 14px; min-height: 46px; padding: 0 22px; border: 1px solid var(--accent); border-radius: 5px; background: var(--accent); color: #090909; font-size: 12px; font-weight: 700; letter-spacing: .3px; box-shadow: 0 0 22px #c6a15b38; transition: background .18s, color .18s, border-color .18s, box-shadow .18s; }
+.boton-principal:hover:not(:disabled) { background: transparent; color: var(--accent-light); border-color: var(--accent-light); box-shadow: 0 0 28px #c6a15b55; }
 .boton-texto, .enlace-flecha { padding: 7px 0; border: 0; background: none; color: var(--ink); font-size: 12px; font-weight: 600; }
 .boton-texto span, .enlace-flecha span { margin-left: 9px; color: var(--accent); }
 
 .titulo-pagina { margin-bottom: 35px; }
-.titulo-pagina h1 { margin: 14px 0 9px; font-size: 48px; letter-spacing: -2.4px; }
+.titulo-pagina h1 { margin: 14px 0 9px; font-size: 48px; letter-spacing: -2.4px; text-shadow: 0 0 24px #c6a15b24; }
 .titulo-pagina p { color: var(--muted); font-size: 13px; }
-.filtros { display: flex; justify-content: space-between; gap: 20px; margin-bottom: 25px; padding: 13px 15px; border: 1px solid var(--line); background: var(--card); }
+.filtros { display: flex; justify-content: space-between; gap: 20px; margin-bottom: 25px; padding: 13px 15px; border: 1px solid #c6a15b38; border-radius: 5px; background: var(--card); box-shadow: 0 0 24px #c6a15b12; }
 
 .generos-filtro {
   display: flex;
@@ -61,12 +64,12 @@ h1, h2, h3, p { margin-top: 0; }
 .generos-filtro button {
   padding: 8px 14px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 7px;
   background: transparent;
   color: var(--muted);
   font: 700 10px Manrope, sans-serif;
   cursor: pointer;
-  transition: border-color .18s, background .18s, color .18s;
+  transition: border-color .18s, background .18s, color .18s, box-shadow .18s;
 }
 
 .generos-filtro button:hover,
@@ -74,12 +77,13 @@ h1, h2, h3, p { margin-top: 0; }
   border-color: var(--accent);
   background: var(--accent);
   color: #090909;
+  box-shadow: 0 0 18px #c6a15b55;
 }
 .buscador { display: flex; gap: 10px; align-items: center; width: min(570px, 70%); }
 .buscador span { color: #858178; font-size: 24px; transform: rotate(-15deg); }
 .buscador input { flex: 1; border: 0; outline: 0; font-size: 12px; }
 .ordenar { display: flex; align-items: center; gap: 12px; color: #858178; font-size: 11px; }
-.ordenar select, .formulario-entrega select, .formulario-admin select { padding: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 11px; }
+.ordenar select, .formulario-entrega select, .formulario-admin select { padding: 9px; border: 1px solid #c6a15b45; border-radius: 5px; background: var(--card); color: var(--ink); font-size: 11px; box-shadow: 0 0 14px #c6a15b10; }
 .estado-vacio, .estado-cargando { min-height: 185px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 28px; border: 1px dashed var(--line); text-align: center; }
 .estado-vacio > span { display: grid; place-items: center; width: 35px; height: 35px; margin-bottom: 12px; border-radius: 50%; background: var(--accent); font: 800 11px Manrope, sans-serif; }
 .estado-vacio h3 { margin: 0 0 7px; font: 600 15px Manrope, sans-serif; }
@@ -106,7 +110,7 @@ h1, h2, h3, p { margin-top: 0; }
 .detalle-precio strong { font: 700 25px Manrope, sans-serif; }
 .formulario-oferta { display: grid; gap: 12px; }
 .formulario-oferta label, .formulario-admin label, .formulario-cuenta label, .formulario-auth label, .formulario-entrega label { display: grid; gap: 7px; color: #cbb88f; font-size: 11px; font-weight: 600; }
-.formulario-oferta input, .formulario-admin input, .formulario-admin textarea, .formulario-admin select, .formulario-cuenta input, .formulario-auth input, .formulario-entrega input, .formulario-entrega select { width: 100%; min-height: 40px; padding: 10px 11px; border: 1px solid var(--line); border-radius: 2px; background: var(--card); color: var(--ink); outline-color: var(--accent-dark); font-size: 12px; }
+.formulario-oferta input, .formulario-admin input, .formulario-admin textarea, .formulario-admin select, .formulario-cuenta input, .formulario-auth input, .formulario-entrega input, .formulario-entrega select { width: 100%; min-height: 40px; padding: 10px 11px; border: 1px solid #c6a15b38; border-radius: 5px; background: var(--card); color: var(--ink); outline-color: var(--accent-dark); font-size: 12px; box-shadow: 0 0 14px #c6a15b0d; }
 .formulario-oferta > small, .formulario-entrega small { color: #bba98a; font-size: 10px; }
 .boton-comprar { width: 100%; justify-content: space-between; }
 
@@ -125,7 +129,7 @@ h1, h2, h3, p { margin-top: 0; }
 .control-cantidad button { width: 25px; height: 25px; border: 0; background: var(--card); color: var(--ink); }
 .linea-carrito > strong { font: 700 12px Manrope, sans-serif; }
 .boton-eliminar { border: 0; background: transparent; color: #bba98a; font-size: 10px; text-decoration: underline; }
-.resumen-compra { padding: 20px; border: 1px solid var(--line); background: var(--card); }
+.resumen-compra { padding: 20px; border: 1px solid #c6a15b45; border-radius: 5px; background: var(--card); box-shadow: 0 0 28px #c6a15b18; }
 .resumen-compra h2 { margin: 0 0 20px; font: 700 18px Manrope, sans-serif; }
 .resumen-compra > div { display: flex; justify-content: space-between; margin: 13px 0; color: #bba98a; font-size: 11px; }
 .resumen-compra .total-resumen { margin-top: 17px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--ink); font-size: 13px; }
@@ -136,8 +140,8 @@ h1, h2, h3, p { margin-top: 0; }
 
 .cuenta-pagina { position: relative; }
 .cuenta-acciones { position: absolute; right: 0; top: 90px; display: flex; gap: 15px; align-items: center; }
-.boton-secundario { min-height: 36px; padding: 0 12px; border: 1px solid var(--accent-dark); background: var(--card); color: var(--ink); font-size: 11px; }
-.boton-secundario:hover { border-color: var(--accent); background: var(--accent-light); }
+.boton-secundario { min-height: 36px; padding: 0 12px; border: 1px solid var(--accent-dark); border-radius: 5px; background: var(--card); color: var(--ink); font-size: 11px; box-shadow: 0 0 14px #c6a15b12; }
+.boton-secundario:hover { border-color: var(--accent); background: var(--accent-light); box-shadow: 0 0 20px #c6a15b55; }
 .pestanas { display: flex; gap: 24px; overflow-x: auto; margin: 27px 0; border-bottom: 1px solid var(--line); }
 .pestanas button { flex: 0 0 auto; padding: 12px 2px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #bba98a; font-size: 11px; }
 .pestanas .pestana-activa { border-color: var(--accent-dark); color: var(--ink); font-weight: 700; }

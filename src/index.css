@@ -27,7 +27,7 @@
 
 body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--night); color: var(--ink); }
 
-button, input, select, textarea { font: inherit; }
+button, input, select, textarea { font: inherit; border-radius: 5px; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: .58; }
 a { color: inherit; }
