@@ -13,8 +13,15 @@ Deno.serve(async (request) => {
   if (!url || !serviceRoleKey) return new Response('Función sin configurar.', { status: 503 })
 
   const cliente = createClient(url, serviceRoleKey)
+  const { data: ejecucion, error: errorInicio } = await cliente
+    .from('ejecuciones_operativas')
+    .insert({ tarea: 'finalizar-subastas', estado: 'ejecutando' })
+    .select('id')
+    .single()
+  if (errorInicio) console.error('No se pudo registrar la ejecución:', errorInicio.message)
   const { data, error } = await cliente.rpc('finalizar_subastas_vencidas')
   if (error) {
+    if (ejecucion?.id) await cliente.from('ejecuciones_operativas').update({ estado: 'error', finalizada_at: new Date().toISOString(), detalle: error.message }).eq('id', ejecucion.id)
     console.error('Error al finalizar subastas:', error.message)
     return new Response('No se pudieron finalizar las subastas vencidas.', { status: 500 })
   }
@@ -37,8 +44,10 @@ Deno.serve(async (request) => {
     }
   }
   if (errores.length) {
+    if (ejecucion?.id) await cliente.from('ejecuciones_operativas').update({ estado: 'error', finalizada_at: new Date().toISOString(), detalle: errores.join(' | '), procesados: data ?? 0 }).eq('id', ejecucion.id)
     console.error('Errores al enviar correos de subastas:', errores.join(' | '))
     return new Response('Las subastas finalizaron, pero algunos correos fallaron.', { status: 500 })
   }
+  if (ejecucion?.id) await cliente.from('ejecuciones_operativas').update({ estado: 'ok', finalizada_at: new Date().toISOString(), procesados: data ?? 0 }).eq('id', ejecucion.id)
   return Response.json({ finalizadas: data })
 })

@@ -15,7 +15,7 @@ Deno.serve(async (request) => {
   const accessToken = Deno.env.get('MERCADOPAGO_ACCESS_TOKEN')
   const supabaseUrl = Deno.env.get('SUPABASE_URL')
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
-  const siteUrl = Deno.env.get('SITE_URL')
+  const siteUrl = Deno.env.get('APP_URL') ?? Deno.env.get('SITE_URL')
   if (!token || !accessToken || !supabaseUrl || !serviceRoleKey || !siteUrl) {
     return responder({ error: 'Falta configurar la sesión o las credenciales de Mercado Pago.' }, 503)
   }
@@ -41,11 +41,23 @@ Deno.serve(async (request) => {
   if (errorPedido) return responder({ error: 'No se pudo consultar el pedido.' }, 500)
   if (!pedido || pedido.estado !== 'pendiente_pago') return responder({ error: 'El pedido no está pendiente de pago.' }, 404)
 
+  const { data: entregaLista, error: errorEntrega } = await cliente.rpc('pedido_listo_para_cobro', {
+    p_pedido_id: pedido.id,
+  })
+  if (errorEntrega) return responder({ error: 'No se pudo validar la entrega del pedido.' }, 500)
+  if (!entregaLista) return responder({ error: 'Completá los datos de entrega antes de pagar.' }, 409)
+
   const pago = pedido.pagos?.find((item) => item.medio_pago === 'mercado_pago' && item.estado === 'pendiente')
   if (!pago) return responder({ error: 'El pedido no tiene un pago de Mercado Pago pendiente.' }, 409)
 
   const webhookUrl = Deno.env.get('MERCADOPAGO_WEBHOOK_URL')
     ?? `${supabaseUrl}/functions/v1/webhook-mercado-pago`
+  // Checkout Pro rechaza auto_return con http://localhost; sólo se habilita en APP_URL pública HTTPS.
+  const puedeRetornarAutomaticamente = Boolean(
+    siteUrl
+    && /^https:\/\//i.test(siteUrl)
+    && !/^https:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0)(?::|\/|$)/i.test(siteUrl)
+  )
   const solicitud = {
     external_reference: pedido.numero_pedido,
     notification_url: webhookUrl,
@@ -56,11 +68,11 @@ Deno.serve(async (request) => {
       currency_id: 'ARS',
     })),
     back_urls: {
-      success: `${siteUrl}/?pago=pendiente`,
-      failure: `${siteUrl}/?pago=pendiente`,
-      pending: `${siteUrl}/?pago=pendiente`,
+      success: `${siteUrl}/?pago=pendiente&pedido=${pedido.id}`,
+      failure: `${siteUrl}/?pago=pendiente&pedido=${pedido.id}`,
+      pending: `${siteUrl}/?pago=pendiente&pedido=${pedido.id}`,
     },
-    auto_return: 'approved',
+    ...(puedeRetornarAutomaticamente ? { auto_return: 'approved' } : {}),
   }
 
   const respuesta = await fetch('https://api.mercadopago.com/checkout/preferences', {

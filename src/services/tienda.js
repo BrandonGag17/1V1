@@ -13,23 +13,22 @@ function exigirSupabase() {
 
 export async function obtenerCatalogo() {
   const cliente = exigirSupabase()
-  const [productos, cartas, generos, subastas, hora] = await Promise.all([
+  const [productos, cartas, generos, subastas, hora, conteos] = await Promise.all([
     cliente.from('productos').select('*, genero:generos(*)').eq('disponible', true).eq('en_venta', true).eq('subastada', false).order('fecha_creacion', { ascending: false }),
     cliente.from('productos').select('*, genero:generos(*)').eq('disponible', true).or('en_venta.eq.true,subastada.eq.true').order('fecha_creacion', { ascending: false }),
     cliente.from('generos').select('*').order('nombre'),
     cliente.from('subastas').select('*, producto:productos(*, genero:generos(*))').order('fecha_finalizacion'),
     cliente.rpc('hora_servidor'),
+    cliente.rpc('contar_ofertas_subastas_publicas'),
   ])
   if (productos.error) throw productos.error
   if (cartas.error) throw cartas.error
   if (generos.error) throw generos.error
   if (subastas.error) throw subastas.error
   if (hora.error) throw hora.error
-  const subastasConConteo = await Promise.all((subastas.data ?? []).map(async (subasta) => {
-    const { data: cantidad, error } = await cliente.rpc('contar_ofertas_subasta', { p_subasta_id: subasta.id })
-    if (error) throw error
-    return { ...subasta, cantidad_ofertas: cantidad }
-  }))
+  if (conteos.error) throw conteos.error
+  const conteosPorSubasta = new Map((conteos.data ?? []).map((conteo) => [conteo.subasta_id, conteo.cantidad_ofertas]))
+  const subastasConConteo = (subastas.data ?? []).map((subasta) => ({ ...subasta, cantidad_ofertas: conteosPorSubasta.get(subasta.id) ?? 0 }))
   return {
     productos: productos.data ?? [],
     cartas: cartas.data ?? [],
@@ -95,6 +94,50 @@ export async function obtenerPedidos(usuarioId) {
     .order('fecha_creacion', { ascending: false })
   if (error) throw error
   return data ?? []
+}
+
+export async function guardarEntregaPedido(pedidoId, datos) {
+  const cliente = exigirSupabase()
+  const { error } = await cliente.rpc('guardar_entrega_pedido', {
+    p_pedido_id: pedidoId,
+    p_datos: datos,
+  })
+  if (error) throw error
+}
+
+export async function subirComprobantePago(usuarioId, pedidoId, archivo) {
+  const cliente = exigirSupabase()
+  if (!archivo) throw new Error('Seleccioná un comprobante.')
+  if (archivo.size > 5 * 1024 * 1024) throw new Error('El comprobante no puede superar 5 MB.')
+  const permitidos = ['image/jpeg', 'image/png', 'application/pdf']
+  if (!permitidos.includes(archivo.type)) throw new Error('Usá un JPG, PNG o PDF.')
+  const extension = archivo.name.split('.').pop()?.toLowerCase() || 'bin'
+  const ruta = `${usuarioId}/${pedidoId}/${crypto.randomUUID()}.${extension}`
+  const { error: errorSubida } = await cliente.storage.from('comprobantes-pago').upload(ruta, archivo, {
+    contentType: archivo.type,
+    upsert: false,
+  })
+  if (errorSubida) throw errorSubida
+  const { error } = await cliente.rpc('registrar_comprobante_pago', {
+    p_pedido_id: pedidoId,
+    p_comprobante_url: ruta,
+  })
+  if (error) throw error
+}
+
+export async function subirImagenProducto(archivo) {
+  const cliente = exigirSupabase()
+  if (!archivo) return ''
+  if (archivo.size > 5 * 1024 * 1024) throw new Error('La imagen no puede superar 5 MB.')
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(archivo.type)) throw new Error('Usá una imagen JPG, PNG o WebP.')
+  const extension = archivo.name.split('.').pop()?.toLowerCase() || 'webp'
+  const ruta = `catalogo/${crypto.randomUUID()}.${extension}`
+  const { error } = await cliente.storage.from('producto-imagenes').upload(ruta, archivo, {
+    contentType: archivo.type,
+    upsert: false,
+  })
+  if (error) throw error
+  return cliente.storage.from('producto-imagenes').getPublicUrl(ruta).data.publicUrl
 }
 
 export async function obtenerOfertasUsuario(usuarioId) {

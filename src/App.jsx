@@ -1,14 +1,14 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Header from './components/Header'
 import Footer from './components/Footer'
 import ModalAuth from './components/ModalAuth'
-import Admin from './pages/Admin'
-import Carrito from './pages/Carrito'
-import Cuenta from './pages/Cuenta'
-import Detalle from './pages/Detalle'
-import Inicio from './pages/Inicio'
-import Subastas from './pages/Subastas'
-import Tienda from './pages/Tienda'
+const Admin = lazy(() => import('./pages/Admin'))
+const Carrito = lazy(() => import('./pages/Carrito'))
+const Cuenta = lazy(() => import('./pages/Cuenta'))
+const Detalle = lazy(() => import('./pages/Detalle'))
+const Inicio = lazy(() => import('./pages/Inicio'))
+const Subastas = lazy(() => import('./pages/Subastas'))
+const Tienda = lazy(() => import('./pages/Tienda'))
 import {
   configurationSupabasePendiente,
   supabase,
@@ -34,6 +34,9 @@ import {
   obtenerPedidos,
   obtenerPerfil,
   reconciliarPagoPedido,
+  guardarEntregaPedido,
+  subirComprobantePago,
+  subirImagenProducto,
   sincronizarCarritoUsuario,
 } from './services/tienda'
 import { mensajeError, stockDisponible } from './utils/tienda'
@@ -157,20 +160,14 @@ function App() {
 
   useEffect(() => {
     const parametros = new URLSearchParams(window.location.search)
-    if (!usuario || parametros.get('pago') !== 'pendiente') return undefined
+    const pedidoId = Number(parametros.get('pedido'))
+    if (!usuario || parametros.get('pago') !== 'pendiente' || !Number.isSafeInteger(pedidoId)) return undefined
 
     let cancelado = false
     async function reconciliarRetorno() {
       try {
-        const pedidos = await obtenerPedidos(usuario.id)
-        const pendiente = pedidos.find((pedido) =>
-          pedido.estado === 'pendiente_pago'
-          && pedido.pagos?.some((pago) =>
-            pago.medio_pago === 'mercado_pago' && pago.estado === 'pendiente'
-          )
-        )
-        if (pendiente && !cancelado) {
-          const resultado = await reconciliarPagoPedido(pendiente.id)
+        if (!cancelado) {
+          const resultado = await reconciliarPagoPedido(pedidoId)
           if (resultado?.estado === 'aprobado') {
             await cargarCuenta()
             setSeccion('cuenta')
@@ -211,11 +208,27 @@ function App() {
     carritoUsuarioCargado.current = false
     obtenerCarritoUsuario(usuario.id)
       .then((datos) => {
-        setCarrito(datos)
+        let local
+        try { local = JSON.parse(localStorage.getItem('1v1-carrito') || '[]') } catch { local = [] }
+        const porId = new Map(datos.map((item) => [item.id, item]))
+        for (const item of local) {
+          const existente = porId.get(item.id)
+          if (existente) porId.set(item.id, { ...existente, cantidad: Math.min(existente.stock, existente.cantidad + Number(item.cantidad || 0)) })
+          else {
+            const producto = catalogo.productos.find((actual) => actual.id === item.id)
+            const stock = stockDisponible(producto)
+            if (producto && producto.en_venta && !producto.subastada && stock > 0) {
+              porId.set(item.id, { ...producto, cantidad: Math.min(stock, Number(item.cantidad || 1)), stock })
+            }
+          }
+        }
+        const fusionado = [...porId.values()]
+        setCarrito(fusionado)
         carritoUsuarioCargado.current = true
+        localStorage.removeItem('1v1-carrito')
       })
       .catch((e) => setError(mensajeError(e)))
-  }, [usuario])
+  }, [usuario, catalogo.productos])
 
   useEffect(() => {
     localStorage.setItem('1v1-seccion', seccion)
@@ -399,6 +412,34 @@ function App() {
     }
   }
 
+  async function guardarEntrega(pedidoId, form) {
+    setCargando(true)
+    setError('')
+    try {
+      await guardarEntregaPedido(pedidoId, Object.fromEntries(new FormData(form).entries()))
+      await cargarCuenta()
+      notificar('Los datos de entrega fueron guardados. Ya podés continuar con el pago.')
+    } catch (e) {
+      setError(mensajeError(e))
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  async function cargarComprobante(pedidoId, archivo) {
+    setCargando(true)
+    setError('')
+    try {
+      await subirComprobantePago(usuario.id, pedidoId, archivo)
+      await cargarCuenta()
+      notificar('Comprobante enviado. Verificaremos el pago antes de preparar el pedido.')
+    } catch (e) {
+      setError(mensajeError(e))
+    } finally {
+      setCargando(false)
+    }
+  }
+
   async function guardarDatosPerfil(event) {
     event.preventDefault()
     setCargando(true)
@@ -459,6 +500,7 @@ function App() {
   async function crearProductoAdmin(valores) {
     setCargando(true)
     try {
+      if (valores.archivoImagen) valores.imagen = await subirImagenProducto(valores.archivoImagen)
       await crearProducto(valores)
       notificar(valores.modo_subasta ? 'Producto creado y publicado en subasta.' : 'Producto creado.')
       setDatosAdmin(await obtenerDatosAdmin())
@@ -475,6 +517,7 @@ function App() {
   async function actualizarProductoAdmin(id, valores) {
     setCargando(true)
     try {
+      if (valores.archivoImagen) valores.imagen = await subirImagenProducto(valores.archivoImagen)
       await actualizarProducto(id, valores)
       setDatosAdmin(await obtenerDatosAdmin())
       await cargarCatalogo()
@@ -581,7 +624,8 @@ function App() {
         {aviso && <div className="mensaje mensaje-ok" role="status">{aviso}</div>}
 
         <div className="contenido-vista" key={detalleActual ? `detalle-${detalleActual.tipo}-${detalleActual.item?.id || ''}` : seccion}>
-          {detalleActual
+        <Suspense fallback={<div className="estado-cargando" role="status">Cargando sección…</div>}>
+        {detalleActual
             ? <Detalle elemento={detalleActual} usuario={usuario} cargando={cargando} diferenciaServidor={diferenciaServidor} onOferta={hacerOferta} onAgregar={agregarAlCarrito} onCerrar={() => setDetalle(null)} />
             : seccion === 'inicio'
               ? <Inicio catalogo={catalogo} productos={catalogo.productos} cargando={cargandoCatalogo} diferenciaServidor={diferenciaServidor} onSeccion={setSeccion} onProducto={(p) => abrirDetalle('producto', p)} onSubasta={(s) => abrirDetalle('subasta', s)} carrito={carrito} onAlternar={alternarCarrito} />
@@ -592,10 +636,11 @@ function App() {
                   : seccion === 'carrito'
                     ? <Carrito carrito={carrito} subtotal={subtotalCarrito} cargando={cargando} onExplorar={() => setSeccion('tienda')} onCantidad={cambiarCantidad} onEliminar={(id) => setCarrito((actual) => actual.filter((item) => item.id !== id))} onComprar={completarPedido} onAuth={() => setModalAuth('iniciar')} usuario={usuario} />
                     : seccion === 'cuenta'
-                      ? <Cuenta usuario={usuario} perfil={perfil} esAdmin={esAdmin} datos={datosCuenta} pestana={pestanaCuenta} setPestana={setPestanaCuenta} onPerfil={actualizarPerfil} onGuardar={guardarDatosPerfil} onAuth={setModalAuth} onSalir={salir} onPagar={continuarPagoPedido} onLeer={async (id) => { try { await marcarNotificacionLeida(id); await cargarCuenta() } catch (e) { setError(mensajeError(e)) } }} onAdmin={() => setSeccion('admin')} />
+                      ? <Cuenta usuario={usuario} perfil={perfil} esAdmin={esAdmin} datos={datosCuenta} pestana={pestanaCuenta} setPestana={setPestanaCuenta} onPerfil={actualizarPerfil} onGuardar={guardarDatosPerfil} onAuth={setModalAuth} onSalir={salir} onPagar={continuarPagoPedido} onGuardarEntrega={guardarEntrega} onComprobante={cargarComprobante} cargando={cargando} onLeer={async (id) => { try { await marcarNotificacionLeida(id); await cargarCuenta() } catch (e) { setError(mensajeError(e)) } }} onAdmin={() => setSeccion('admin')} />
                       : seccion === 'admin' && esAdmin
                         ? <Admin datos={datosAdmin} pestana={pestanaAdmin} setPestana={setPestanaAdmin} productos={catalogo.productos} onCrearProducto={crearProductoAdmin} onActualizarProducto={actualizarProductoAdmin} onGeneroProducto={actualizarGeneroProductoAdmin} onDesactivarProducto={desactivarProductoAdmin} onCrearSubasta={crearSubastaAdmin} onCancelarSubasta={cancelarSubastaAdmin} onEstadoPedido={cambiarEstadoPedidoAdmin} cargando={cargando} />
                         : <section className="pagina-vacia"><h1>Acceso restringido</h1><p>Iniciá sesión con una cuenta autorizada para acceder al panel.</p><button className="boton-principal" onClick={() => setModalAuth('iniciar')}>Iniciar sesión</button></section>}
+        </Suspense>
         </div>
       </main>
       <Footer onSeccion={setSeccion} />

@@ -29,7 +29,7 @@ npm run build
 
 El proyecto ya tenía tablas `usuarios`, `productos`, `pedidos`, `detalles_pedido`, `pagos`, `subastas`, `ofertas`, `ganadores_subasta`, `envios` y `notificaciones`. La migración no las recrea ni elimina datos. Agrega columnas de estado/reserva y administrador, corrige el estado `pendiente_pago`, añade funciones RPC, índices lógicos, políticas RLS y sincronización de disponibilidad.
 
-Aplicá `supabase/migrations/202612100001_1v1_storefront.sql` desde **Supabase → SQL Editor** (o vinculá el proyecto y ejecutá `supabase db push`). No ejecutes el SQL como usuario anon/authenticated. Revisá los errores de migración antes de usar la aplicación.
+Aplicá todas las migraciones de `supabase/migrations/` en orden desde **Supabase → SQL Editor** (o vinculá el proyecto y ejecutá `supabase db push`). No ejecutes el SQL como usuario anon/authenticated. Revisá los errores de migración antes de usar la aplicación. La migración `202612230001_operacion_checkout_y_medios_manual.sql` crea los buckets de imágenes/comprobantes y el flujo de entrega para subastas.
 
 La migración conserva `productos.precio` como precio de compra directa y no lo modifica al ofertar. `cantidad_reservada` mantiene las unidades en pedidos pendientes; `cantidad_stock` sólo baja al confirmar un pago. Si se cancela un pedido impago, el panel libera la reserva.
 
@@ -80,7 +80,7 @@ supabase functions deploy webhook-mercado-pago --no-verify-jwt
 supabase secrets set MERCADOPAGO_ACCESS_TOKEN=... MERCADOPAGO_WEBHOOK_SECRET=... SITE_URL=https://tu-dominio.example
 ```
 
-La función de preferencia requiere sesión y crea los ítems a partir del pedido almacenado en la base. El webhook usa `--no-verify-jwt` porque Mercado Pago no envía el JWT de Supabase; valida su propia firma `x-signature`, consulta el pago directamente a Mercado Pago y sólo confirma el pedido si coinciden estado e importe. Volver a la página de éxito no confirma pagos. Nunca se almacenan datos de tarjetas.
+La función de preferencia requiere sesión, datos completos de entrega y crea los ítems a partir del pedido almacenado en la base. Configurá `APP_URL` (HTTPS pública) o `SITE_URL`; `auto_return` sólo se activa para una URL pública HTTPS. El webhook usa `--no-verify-jwt` porque Mercado Pago no envía el JWT de Supabase; valida su propia firma `x-signature`, consulta el pago directamente a Mercado Pago y sólo confirma el pedido si coinciden estado e importe. Volver a la página de éxito no confirma pagos. Nunca se almacenan datos de tarjetas.
 
 Configurá la URL del webhook en Mercado Pago como:
 
@@ -101,7 +101,7 @@ Configurá un cron externo para hacer `POST` cada minuto a:
 
 `https://<project-ref>.supabase.co/functions/v1/finalizar-subastas`
 
-Enviá el encabezado `x-cron-secret` con el mismo valor de `CRON_SECRET`. La hora de PostgreSQL controla las ofertas y las fechas; el contador de interfaz compensa con la hora entregada por el servidor.
+Enviá el encabezado `x-cron-secret` con el mismo valor de `CRON_SECRET`. La hora de PostgreSQL controla las ofertas y las fechas; el contador de interfaz compensa con la hora entregada por el servidor. Cada ejecución queda registrada en `ejecuciones_operativas`; configurá una alerta externa si no hay una ejecución exitosa reciente.
 
 ## Pendiente para una versión completa
 

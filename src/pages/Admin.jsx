@@ -41,6 +41,7 @@ function leerBorrador() {
 
 export default function Admin({ datos, pestana, setPestana, productos, onCrearProducto, onActualizarProducto, onGeneroProducto, onDesactivarProducto, onCrearSubasta, onCancelarSubasta, onEstadoPedido, cargando }) {
   const [borrador, setBorrador] = useState(leerBorrador)
+  const [archivoImagen, setArchivoImagen] = useState(null)
   const opcionesEstado = ['confirmado', 'preparando', 'enviado', 'entregado', 'cancelado']
   const productoEditar = datos.productos.find((producto) => producto.id === borrador.productoEditarId)
   const esEdicion = Boolean(productoEditar)
@@ -70,6 +71,7 @@ export default function Admin({ datos, pestana, setPestana, productos, onCrearPr
 
   function nuevaCarta() {
     setBorrador(borradorInicial())
+    setArchivoImagen(null)
     sessionStorage.removeItem(DRAFT_KEY)
   }
 
@@ -77,6 +79,7 @@ export default function Admin({ datos, pestana, setPestana, productos, onCrearPr
     event.preventDefault()
     const valores = {
       ...borrador,
+      archivoImagen,
       modo_subasta: borrador.modo === 'subasta',
       precio: Number(borrador.precio),
       cantidad_stock: Number(borrador.cantidad_stock),
@@ -89,6 +92,7 @@ export default function Admin({ datos, pestana, setPestana, productos, onCrearPr
       : await onCrearProducto(valores)
     if (guardado) {
       setBorrador(borradorInicial())
+      setArchivoImagen(null)
       sessionStorage.removeItem(DRAFT_KEY)
     }
   }
@@ -107,7 +111,8 @@ export default function Admin({ datos, pestana, setPestana, productos, onCrearPr
           <label>Nombre<input value={borrador.nombre} onChange={(event) => actualizarCampo('nombre', event.target.value)} required /></label>
           <label>Descripción<textarea rows="3" value={borrador.descripcion} onChange={(event) => actualizarCampo('descripcion', event.target.value)} /></label>
           <label>Género<input list="generos-cartas" value={borrador.genero} onChange={(event) => actualizarCampo('genero', event.target.value)} placeholder="Ej.: Basketball, Fútbol, Marvel" required /><datalist id="generos-cartas">{datos.generos.map((genero) => <option key={genero.id} value={genero.nombre} />)}</datalist></label>
-          <label>URL de imagen<input type="url" value={borrador.imagen} onChange={(event) => actualizarCampo('imagen', event.target.value)} /></label>
+          <label>URL de imagen (opcional)<input type="url" value={borrador.imagen} onChange={(event) => actualizarCampo('imagen', event.target.value)} /></label>
+          <label>Subir imagen (JPG, PNG o WebP, hasta 5 MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setArchivoImagen(event.target.files?.[0] || null)} /></label>
           <div className="campos-dobles"><label>Precio ARS<input type="number" min="1" step="1" value={borrador.precio} onChange={(event) => actualizarCampo('precio', event.target.value)} required /></label><label>Stock<input type="number" min="1" step="1" value={borrador.cantidad_stock} onChange={(event) => actualizarCampo('cantidad_stock', event.target.value)} required /></label></div>
           {borrador.modo === 'subasta' && <>
             <div className="campos-dobles"><label>Precio inicial mínimo<input type="number" min="1" step="1" value={borrador.precio_inicial} onChange={(event) => actualizarCampo('precio_inicial', event.target.value)} required /></label><label>Incremento mínimo<input type="number" min="1" step="1" value={borrador.incremento_minimo} onChange={(event) => actualizarCampo('incremento_minimo', event.target.value)} required /></label></div>
