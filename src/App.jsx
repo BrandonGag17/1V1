@@ -485,12 +485,18 @@ function App() {
         notificar('Ingresá el código que enviamos a tu correo.')
       } else if (modalAuth === 'verificar') {
         if (!registroPendiente) throw new Error('Volvé a solicitar el código.')
-        const { error: otpError } = await supabase.auth.verifyOtp({
+        const { data: autenticacion, error: otpError } = await supabase.auth.verifyOtp({
           email: registroPendiente.correo,
-          token: valores.codigo,
+          token: valores.codigo.trim(),
           type: 'email',
         })
         if (otpError) throw otpError
+        if (!autenticacion.session) throw new Error('El código fue válido, pero Supabase no inició la sesión.')
+        const { error: sessionError } = await supabase.auth.setSession({
+          access_token: autenticacion.session.access_token,
+          refresh_token: autenticacion.session.refresh_token,
+        })
+        if (sessionError) throw sessionError
         const { error: passwordError } = await supabase.auth.updateUser({
           password: registroPendiente.contrasena,
           data: {
