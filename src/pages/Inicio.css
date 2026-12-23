@@ -295,40 +295,6 @@
   line-height: .95;
 }
 
-.filtros-inicio {
-  display: grid;
-  grid-template-columns: 1fr 220px;
-  gap: 12px;
-  margin-bottom: 25px;
-}
-
-.filtros-inicio label {
-  display: grid;
-  gap: 7px;
-}
-
-.filtros-inicio label > span {
-  color: var(--muted);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 1.3px;
-  text-transform: uppercase;
-}
-
-.filtros-inicio input,
-.filtros-inicio select {
-  width: 100%;
-  height: 46px;
-  padding: 0 14px;
-  border: 1px solid #c6a15b45;
-  border-radius: 5px;
-  background: #111110;
-  color: var(--ink);
-  outline-color: var(--accent);
-  font-size: 12px;
-  box-shadow: 0 0 16px #c6a15b12;
-}
-
 .rejilla-productos {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -461,7 +427,6 @@
   .seccion-contenido { padding: 68px 0 72px; }
   .cabecera-seccion { align-items: flex-start; flex-direction: column; gap: 16px; }
   .cabecera-seccion h2 { font-size: 40px; }
-  .filtros-inicio { grid-template-columns: 1fr; }
   .rejilla-productos { grid-template-columns: 1fr 1fr; gap: 10px; }
   .bloque-subastas {
     margin: 0 -18px;

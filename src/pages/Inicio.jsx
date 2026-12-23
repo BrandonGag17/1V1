@@ -33,10 +33,6 @@ export default function Inicio({
   productos,
   cargando,
   diferenciaServidor,
-  busqueda,
-  setBusqueda,
-  orden,
-  setOrden,
   onSeccion,
   onProducto,
   onSubasta,
@@ -90,25 +86,11 @@ export default function Inicio({
           </div>
           <button className="enlace-flecha" onClick={() => onSeccion('tienda')}>Ver toda la colección <span>↗</span></button>
         </div>
-        <div className="filtros-inicio">
-          <label>
-            <span>Buscar</span>
-            <input value={busqueda} onChange={(event) => setBusqueda(event.target.value)} placeholder="Jugador, equipo o colección" />
-          </label>
-          <label>
-            <span>Ordenar por</span>
-            <select value={orden} onChange={(event) => setOrden(event.target.value)}>
-              <option value="recientes">Más recientes</option>
-              <option value="menor">Menor precio</option>
-              <option value="mayor">Mayor precio</option>
-            </select>
-          </label>
-        </div>
         {cargando
           ? <Cargando />
           : productos.length
-            ? <div className="rejilla-productos">{productos.slice(0, 4).map((producto) => <TarjetaProducto key={producto.id} producto={producto} alAbrir={() => onProducto(producto)} enCarrito={carrito.some((item) => item.id === producto.id)} alAlternar={() => onAlternar(producto)} />)}</div>
-            : <Vacio titulo="No encontramos cartas" texto="Probá otra búsqueda o volvé más tarde." />}
+            ? <div className="rejilla-productos">{productos.slice(0, 5).map((producto) => <TarjetaProducto key={producto.id} producto={producto} alAbrir={() => onProducto(producto)} enCarrito={carrito.some((item) => item.id === producto.id)} alAlternar={() => onAlternar(producto)} />)}</div>
+            : <Vacio titulo="No hay cartas publicadas" texto="Volvé más tarde para ver nuevas piezas." />}
       </section>
 
       <section className="bloque-subastas" aria-labelledby="subastas-titulo">

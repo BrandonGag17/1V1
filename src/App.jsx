@@ -256,16 +256,6 @@ function App() {
     obtenerDatosAdmin().then(setDatosAdmin).catch((e) => setError(mensajeError(e)))
   }, [seccion, esAdmin])
 
-  const productosFiltrados = useMemo(() => {
-    const termino = busqueda.trim().toLocaleLowerCase('es')
-    const filtrados = catalogo.productos.filter((producto) =>
-      [producto.nombre, producto.jugador, producto.equipo, producto.coleccion, producto.descripcion]
-        .some((valor) => valor?.toLocaleLowerCase('es').includes(termino)))
-    if (orden === 'menor') return filtrados.sort((a, b) => Number(a.precio) - Number(b.precio))
-    if (orden === 'mayor') return filtrados.sort((a, b) => Number(b.precio) - Number(a.precio))
-    return filtrados
-  }, [catalogo.productos, busqueda, orden])
-
   const cartasFiltradas = useMemo(() => {
     const termino = busqueda.trim().toLocaleLowerCase('es')
     const filtradas = catalogo.cartas.filter((producto) =>
@@ -594,7 +584,7 @@ function App() {
           {detalleActual
             ? <Detalle elemento={detalleActual} usuario={usuario} cargando={cargando} diferenciaServidor={diferenciaServidor} onOferta={hacerOferta} onAgregar={agregarAlCarrito} onCerrar={() => setDetalle(null)} />
             : seccion === 'inicio'
-              ? <Inicio catalogo={catalogo} productos={productosFiltrados} cargando={cargandoCatalogo} diferenciaServidor={diferenciaServidor} busqueda={busqueda} setBusqueda={setBusqueda} orden={orden} setOrden={setOrden} onSeccion={setSeccion} onProducto={(p) => abrirDetalle('producto', p)} onSubasta={(s) => abrirDetalle('subasta', s)} carrito={carrito} onAlternar={alternarCarrito} />
+              ? <Inicio catalogo={catalogo} productos={catalogo.productos} cargando={cargandoCatalogo} diferenciaServidor={diferenciaServidor} onSeccion={setSeccion} onProducto={(p) => abrirDetalle('producto', p)} onSubasta={(s) => abrirDetalle('subasta', s)} carrito={carrito} onAlternar={alternarCarrito} />
               : seccion === 'tienda'
                 ? <Tienda productos={cartasFiltradas} generos={catalogo.generos} generoSeleccionado={generoSeleccionado} setGeneroSeleccionado={setGeneroSeleccionado} subastas={catalogo.subastas} diferenciaServidor={diferenciaServidor} cargando={cargandoCatalogo} busqueda={busqueda} setBusqueda={setBusqueda} orden={orden} setOrden={setOrden} onProducto={(p) => abrirDetalle('producto', p)} onSubasta={(s) => abrirDetalle('subasta', s)} carrito={carrito} onAlternar={alternarCarrito} />
                 : seccion === 'subastas'
