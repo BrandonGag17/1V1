@@ -13,7 +13,7 @@ export default function Carrito({ carrito, subtotal, cargando, onExplorar, onCan
             ? <form onSubmit={(event) => { event.preventDefault(); onComprar(event.currentTarget) }} className="formulario-entrega">
               <h3>Datos de entrega</h3><input name="nombre_receptor" placeholder="Nombre del destinatario" required /><input name="telefono_receptor" placeholder="Teléfono" required /><input name="direccion_envio" placeholder="Dirección" required /><div className="campos-dobles"><input name="localidad" placeholder="Ciudad" required /><input name="codigo_postal" placeholder="Código postal" required /></div>
               <label>Medio de pago<select name="medio_pago"><option value="transferencia">Transferencia bancaria (pendiente de verificación)</option><option value="mercado_pago">Mercado Pago</option><option value="efectivo">Efectivo (a coordinar)</option></select></label>
-              <button className="boton-principal" disabled={cargando}>{cargando ? 'Procesando...' : 'Confirmar pedido'}</button><small>El precio y el stock se validan en la base de datos.</small>
+              <button className="boton-principal" disabled={cargando}>{cargando ? 'Procesando...' : 'Confirmar pedido'}</button>
             </form>
             : <button className="boton-principal" onClick={onAuth}>Iniciá sesión para comprar</button>}
         </aside>
