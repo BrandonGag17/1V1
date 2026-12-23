@@ -18,12 +18,6 @@ function borradorInicial() {
     modo: 'venta',
     nombre: '',
     descripcion: '',
-    jugador: '',
-    equipo: '',
-    coleccion: '',
-    temporada: '',
-    rareza: '',
-    estado_conservacion: '',
     genero: '',
     imagen: '',
     precio: '',
@@ -66,12 +60,6 @@ export default function Admin({ datos, pestana, setPestana, productos, onCrearPr
       modo: producto.subastada ? 'subasta' : 'venta',
       nombre: producto.nombre || '',
       descripcion: producto.descripcion || '',
-      jugador: producto.jugador || '',
-      equipo: producto.equipo || '',
-      coleccion: producto.coleccion || '',
-      temporada: producto.temporada || '',
-      rareza: producto.rareza || '',
-      estado_conservacion: producto.estado_conservacion || '',
       genero: producto.genero?.nombre || '',
       imagen: producto.imagenes?.[0] || '',
       precio: String(producto.precio || ''),
@@ -118,9 +106,6 @@ export default function Admin({ datos, pestana, setPestana, productos, onCrearPr
           <label>Modo de publicación<select value={borrador.modo} onChange={(event) => actualizarCampo('modo', event.target.value)}><option value="venta">Venta directa</option><option value="subasta">Subasta</option></select></label>
           <label>Nombre<input value={borrador.nombre} onChange={(event) => actualizarCampo('nombre', event.target.value)} required /></label>
           <label>Descripción<textarea rows="3" value={borrador.descripcion} onChange={(event) => actualizarCampo('descripcion', event.target.value)} /></label>
-          <div className="campos-dobles"><label>Jugador<input value={borrador.jugador} onChange={(event) => actualizarCampo('jugador', event.target.value)} /></label><label>Equipo<input value={borrador.equipo} onChange={(event) => actualizarCampo('equipo', event.target.value)} /></label></div>
-          <div className="campos-dobles"><label>Colección<input value={borrador.coleccion} onChange={(event) => actualizarCampo('coleccion', event.target.value)} /></label><label>Temporada<input value={borrador.temporada} onChange={(event) => actualizarCampo('temporada', event.target.value)} /></label></div>
-          <div className="campos-dobles"><label>Rareza<input value={borrador.rareza} onChange={(event) => actualizarCampo('rareza', event.target.value)} /></label><label>Conservación<input value={borrador.estado_conservacion} onChange={(event) => actualizarCampo('estado_conservacion', event.target.value)} /></label></div>
           <label>Género<input list="generos-cartas" value={borrador.genero} onChange={(event) => actualizarCampo('genero', event.target.value)} placeholder="Ej.: Basketball, Fútbol, Marvel" required /><datalist id="generos-cartas">{datos.generos.map((genero) => <option key={genero.id} value={genero.nombre} />)}</datalist></label>
           <label>URL de imagen<input type="url" value={borrador.imagen} onChange={(event) => actualizarCampo('imagen', event.target.value)} /></label>
           <div className="campos-dobles"><label>Precio ARS<input type="number" min="1" step="1" value={borrador.precio} onChange={(event) => actualizarCampo('precio', event.target.value)} required /></label><label>Stock<input type="number" min="1" step="1" value={borrador.cantidad_stock} onChange={(event) => actualizarCampo('cantidad_stock', event.target.value)} required /></label></div>
